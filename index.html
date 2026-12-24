@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Love in Every Heart Beat</title>
+  <style>
+    :root {
+      --bg-void: #04010a;
+      --pink-100: #fff0f7;
+      --pink-200: #ffc4e1;
+      --pink-300: #ff8bc4;
+      --pink-400: #ff5ca8;
+      --pink-500: #f02d8a;
+      --glass-bg: rgba(22, 6, 30, 0.52);
+      --glass-bg-strong: rgba(20, 5, 28, 0.78);
+      --glass-border: rgba(255, 150, 205, 0.24);
+      --glass-highlight: rgba(255, 210, 235, 0.42);
+      --text-primary: #fff5fa;
+      --text-secondary: rgba(255, 205, 230, 0.78);
+      --text-muted: rgba(240, 175, 210, 0.56);
+      --accent: #ff336b;
+      --accent-glow: rgba(255, 51, 107, 0.45);
+      --font-sans: "Segoe UI", "Helvetica Neue", "Noto Sans", "PingFang SC",
+        "Microsoft YaHei", "Microsoft JhengHei", "Yu Gothic", "Malgun Gothic",
+        "Nirmala UI", "Leelawadee UI", "Myanmar Text", "Ebrima", "Gadugi",
+        "Sylfaen", "MV Boli", "Microsoft Himalaya", system-ui, sans-serif;
+      --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #scene.dragging {
+      cursor: grabbing;
+    }
+    #scene.hovering-phrase {
+      cursor: pointer;
+    }
+
+    /* Delicate Title Overlay */
+    .hero-title {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      padding: 12px 30px 14px 16px;
+      border-radius: 24px;
+      background: radial-gradient(ellipse at 28% 42%, rgba(9, 2, 15, 0.72) 0%, rgba(9, 2, 15, 0.34) 60%, rgba(9, 2, 15, 0) 100%);
+      z-index: 10;
+      pointer-events: none;
+      max-width: min(320px, 68vw);
+    }
+    .hero-title h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(22px, 3vw, 31px);
+      line-height: 1.08;
+      letter-spacing: 0.015em;
+      background: linear-gradient(135deg, #fff5f7 0%, #ffb3c6 48%, #ff336b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 92, 168, 0.35));
+    }
+
+    /* Bottom Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100vw - 16px);
+    }
+
+    .hint-line {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: rgba(255, 215, 236, 0.66);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .hint-line.hidden {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 225, 240, 0.14);
+      max-width: 100%;
+    }
+
+    .dock-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    }
+    .dock-btn:hover {
+      background: rgba(255, 118, 184, 0.2);
+      border-color: rgba(255, 170, 215, 0.35);
+      color: #fff;
+    }
+    .dock-btn:active {
+      transform: scale(0.92);
+    }
+    .dock-btn.active {
+      background: rgba(255, 76, 158, 0.28);
+      border-color: rgba(255, 165, 215, 0.58);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255, 92, 168, 0.36);
+    }
+    .dock-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .dock-btn.dock-pill {
+      width: auto;
+      padding: 0 11px;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .dock-btn.dock-pill svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 170, 215, 0.2);
+      margin: 0 3px;
+      flex-shrink: 0;
+    }
+
+    .zoom-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 4px;
+    }
+    .zoom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 130, 192, 0.25), rgba(255, 92, 168, 0.7));
+      outline: none;
+      cursor: pointer;
+    }
+    .zoom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff2f8;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .zoom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    .zoom-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff2f8;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    .zoom-pct {
+      min-width: 38px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Palette Popover */
+    .palette-popover {
+      position: fixed;
+      bottom: 64px;
+      right: max(16px, calc(50% - 210px));
+      transform: translateY(8px);
+      z-index: 35;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.58), 0 0 32px rgba(255, 80, 160, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      min-width: 248px;
+    }
+    .palette-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .popover-title {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .swatch-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 165, 215, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .swatch-btn:hover {
+      background: rgba(255, 130, 195, 0.12);
+    }
+    .swatch-btn.active {
+      border-color: rgba(255, 175, 220, 0.72);
+      background: rgba(255, 92, 168, 0.2);
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px currentColor;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 165, 215, 0.14);
+    }
+    .mini-switch {
+      width: 36px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 165, 215, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      padding: 0;
+    }
+    .mini-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffd9ec;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .mini-switch.on {
+      background: rgba(255, 84, 166, 0.55);
+      border-color: rgba(255, 175, 220, 0.78);
+    }
+    .mini-switch.on::after {
+      transform: translateX(16px);
+      background: #ffffff;
+    }
+
+    /* Hover Tooltip */
+    .hover-tip {
+      position: fixed;
+      z-index: 15;
+      pointer-events: none;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 175, 220, 0.35);
+      background: rgba(20, 5, 28, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 92, 168, 0.24);
+      transform: translate(-50%, -125%);
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      text-align: center;
+      max-width: 240px;
+    }
+    .hover-tip.visible {
+      opacity: 1;
+    }
+    .hover-tip-phrase {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff4fa;
+      text-shadow: 0 0 12px rgba(255, 92, 168, 0.7);
+      line-height: 1.25;
+    }
+    .hover-tip-phrase.english-exclusive {
+      font-family: "Lucida Calligraphy", "Monotype Corsiva", "Gabriola", "Georgia", cursive, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 20px;
+      background: linear-gradient(180deg, #d9143c 0%, #8f0622 58%, #540214 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.45px rgba(255, 175, 198, 0.65);
+      filter: drop-shadow(0 0 8px rgba(255, 58, 108, 0.72));
+    }
+    .focus-phrase.english-exclusive {
+      font-family: "Lucida Calligraphy", "Monotype Corsiva", "Gabriola", "Georgia", cursive, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(27px, 3.6vw, 35px);
+      background: linear-gradient(180deg, #df1640 0%, #940624 55%, #550214 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.55px rgba(255, 178, 200, 0.68);
+      text-shadow: none;
+      filter: drop-shadow(0 0 14px rgba(255, 52, 104, 0.75)) drop-shadow(0 0 28px rgba(176, 12, 48, 0.48));
+    }
+    .hover-tip-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Focused Phrase Card */
+    .focus-card {
+      position: fixed;
+      left: 24px;
+      bottom: 66px;
+      z-index: 22;
+      width: min(320px, calc(100vw - 52px));
+      padding: 16px 18px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 165, 215, 0.34);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.56), 0 0 36px rgba(255, 84, 166, 0.2);
+      transform: translateY(14px) scale(0.97);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .focus-card.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .focus-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 165, 215, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .focus-close:hover {
+      background: rgba(255, 92, 168, 0.25);
+      color: #fff;
+    }
+    .focus-region {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pink-300);
+      margin-bottom: 4px;
+    }
+    .focus-lang {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding-right: 28px;
+    }
+    .focus-phrase {
+      margin: 10px 0 4px;
+      font-size: clamp(22px, 3vw, 29px);
+      font-weight: 600;
+      line-height: 1.25;
+      color: #fff7fb;
+      text-shadow: 0 0 18px rgba(255, 92, 168, 0.72), 0 0 38px rgba(255, 45, 138, 0.42);
+      word-break: break-word;
+    }
+    .focus-pron {
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text-secondary);
+      min-height: 18px;
+    }
+    .focus-nav {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 165, 215, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .focus-nav-btn {
+      flex: 1;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 165, 215, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .focus-nav-btn:hover {
+      background: rgba(255, 92, 168, 0.22);
+      border-color: rgba(255, 175, 220, 0.48);
+    }
+
+    /* Searchable Language Drawer */
+    .drawer {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      bottom: 66px;
+      width: min(320px, calc(100vw - 32px));
+      z-index: 30;
+      border-radius: 22px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 40px rgba(255, 76, 158, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(24px) scale(0.98);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+    .drawer-head {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid rgba(255, 165, 215, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+    .drawer-count {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .drawer-search {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 165, 215, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .drawer-search::placeholder {
+      color: var(--text-muted);
+    }
+    .drawer-search:focus {
+      border-color: rgba(255, 130, 195, 0.72);
+      box-shadow: 0 0 0 3px rgba(255, 92, 168, 0.16);
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 22px 2px 0;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    }
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 165, 215, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .chip:hover {
+      background: rgba(255, 118, 184, 0.16);
+      color: #fff;
+    }
+    .chip.active {
+      background: rgba(255, 84, 166, 0.3);
+      border-color: rgba(255, 175, 220, 0.65);
+      color: #fff;
+    }
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 120, 190, 0.35) transparent;
+    }
+    .drawer-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 120, 190, 0.35);
+      border-radius: 999px;
+    }
+    .lang-item {
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      font-family: var(--font-sans);
+    }
+    .lang-item:hover {
+      background: rgba(255, 108, 178, 0.16);
+      border-color: rgba(255, 165, 215, 0.25);
+    }
+    .lang-item.selected {
+      background: rgba(255, 84, 166, 0.26);
+      border-color: rgba(255, 175, 220, 0.55);
+    }
+    .lang-item-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .lang-item-phrase {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff4fa;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lang-item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lang-item-region {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .drawer-empty {
+      padding: 28px 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 640px) {
+      .hero-title {
+        top: 10px;
+        left: 10px;
+      }
+      .dock {
+        padding: 5px 6px;
+        gap: 2px;
+      }
+      .dock-btn {
+        width: 30px;
+        height: 30px;
+      }
+      .dock-btn.dock-pill {
+        width: 30px;
+        padding: 0;
+      }
+      .dock-btn.dock-pill .pill-label {
+        display: none;
+      }
+      .dock-divider {
+        margin: 0 2px;
+      }
+      .zoom-slider {
+        width: 50px;
+      }
+      .zoom-pct {
+        display: none;
+      }
+      .dock-wrap {
+        bottom: 8px;
+      }
+      .hint-line {
+        font-size: 11px;
+        white-space: normal;
+        max-width: 90vw;
+      }
+      .focus-card {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: 60px;
+      }
+      .drawer {
+        top: 16px;
+        right: 12px;
+        left: 12px;
+        width: auto;
+        bottom: 60px;
+      }
+      .palette-popover {
+        bottom: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive 3D heart made of I love you in languages around the world"></canvas>
+
+  <header class="hero-title">
+    <h1>Love in Every Heart Beat</h1>
+  </header>
+
+  <div id="hoverTip" class="hover-tip" aria-hidden="true">
+    <div class="hover-tip-phrase" id="hoverTipPhrase"></div>
+    <div class="hover-tip-meta" id="hoverTipMeta"></div>
+  </div>
+
+  <aside id="focusCard" class="focus-card" aria-live="polite">
+    <button id="focusClose" class="focus-close" type="button" aria-label="Close card">&times;</button>
+    <div class="focus-region" id="focusRegion"></div>
+    <div class="focus-lang" id="focusLang"></div>
+    <div class="focus-phrase" id="focusPhrase"></div>
+    <div class="focus-pron" id="focusPron"></div>
+    <div class="focus-nav">
+      <button id="prevLangBtn" class="focus-nav-btn" type="button">&larr; Prev</button>
+      <button id="randLangBtn" class="focus-nav-btn" type="button">Random</button>
+      <button id="nextLangBtn" class="focus-nav-btn" type="button">Next &rarr;</button>
+    </div>
+  </aside>
+
+  <aside id="drawer" class="drawer" aria-label="World languages list">
+    <div class="drawer-head">
+      <div class="drawer-title-row">
+        <span class="drawer-title">I Love You Around the World</span>
+        <span class="drawer-count" id="drawerCount">0</span>
+      </div>
+      <input id="langSearch" class="drawer-search" type="search" placeholder="Search language, phrase, or region..." autocomplete="off" />
+      <div class="chip-row" id="regionChips"></div>
+    </div>
+    <div class="drawer-list" id="langList"></div>
+  </aside>
+
+  <div id="palettePopover" class="palette-popover" role="dialog" aria-label="Visual style">
+    <div class="popover-title">Pink Glow Theme</div>
+    <div class="swatch-row" id="swatchRow"></div>
+    <div class="toggle-row">
+      <span>Show Shooting Stars</span>
+      <button id="meteorsToggle" class="mini-switch on" type="button" aria-pressed="true"></button>
+    </div>
+    <div class="toggle-row">
+      <span>Subtle Labels on Zoom</span>
+      <button id="zoomLabelsToggle" class="mini-switch on" type="button" aria-pressed="true"></button>
+    </div>
+  </div>
+
+  <div class="dock-wrap">
+    <div id="hintLine" class="hint-line">Drag to rotate · Scroll or pinch to zoom · Click any phrase</div>
+    <div class="dock" role="toolbar" aria-label="3D Heart controls">
+      <button id="zoomOutBtn" class="dock-btn" type="button" title="Zoom out (−)" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
+      <div class="zoom-control">
+        <input id="zoomSlider" class="zoom-slider" type="range" min="0" max="100" value="32" aria-label="Zoom level" />
+        <span id="zoomPct" class="zoom-pct">1.0×</span>
+      </div>
+      <button id="zoomInBtn" class="dock-btn" type="button" title="Zoom in (+)" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <button id="rotateBtn" class="dock-btn active" type="button" title="Auto-rotate (Space)" aria-label="Toggle auto-rotation">
+        <svg id="rotateIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="5" width="4" height="14" rx="1"/>
+          <rect x="14" y="5" width="4" height="14" rx="1"/>
+        </svg>
+      </button>
+
+      <button id="beatBtn" class="dock-btn active" type="button" title="Heartbeat pulse (B)" aria-label="Toggle heartbeat pulse">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 20.6l-1.4-1.3C5.4 14.6 2 11.5 2 7.8 2 4.9 4.3 2.7 7.1 2.7c1.6 0 3.2.8 4.2 2l.7.8.7-.8c1-1.2 2.6-2 4.2-2 2.8 0 5.1 2.2 5.1 5.1 0 3.7-3.4 6.8-8.6 11.5L12 20.6z"/>
+        </svg>
+      </button>
+
+      <button id="styleBtn" class="dock-btn" type="button" title="Pink glow themes" aria-label="Open glow theme picker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="9" cy="10" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="14.5" cy="9.5" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="15.5" cy="14" r="1.4" fill="currentColor" stroke="none"/>
+          <circle cx="9.5" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+
+      <button id="resetBtn" class="dock-btn" type="button" title="Reset view (R)" aria-label="Reset camera view">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+      </button>
+
+      <div class="dock-divider"></div>
+
+      <button id="tourBtn" class="dock-btn dock-pill" type="button" title="Cinematic tour visiting languages (T)" aria-label="Toggle cinematic tour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+        </svg>
+        <span class="pill-label">Tour</span>
+      </button>
+      <button id="langBtn" class="dock-btn dock-pill" type="button" title="Browse & search all languages (L)" aria-label="Browse all languages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <span class="pill-label">Languages</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ------------------------------------------------------------------
+         1. Authentic "I Love You" Dataset Across the World
+            [language, nativePhrase, pronunciation (if helpful), region]
+      ------------------------------------------------------------------ */
+      const LANGUAGES = [
+        // Americas
+        ["English", "I love you", "", "Americas"],
+        ["Spanish", "Te amo", "", "Americas"],
+        ["Spanish (Latin)", "Te quiero", "Affectionate / warm", "Americas"],
+        ["Brazilian Portuguese", "Eu te amo", "", "Americas"],
+        ["Quechua", "Kuyayki", "koo-YAI-kee", "Americas"],
+        ["Guarani", "Rohayhu", "roh-hai-HOO", "Americas"],
+        ["Aymara", "Munsmawa", "moon-SMAH-wah", "Americas"],
+        ["Mapudungun", "Piwkeyeyu", "pew-keh-YEH-yoo", "Americas"],
+        ["Nahuatl", "Nimitzotlalo", "nee-meetz-oh-TLAH-loh", "Americas"],
+        ["Yucatec Maya", "In yaakumech", "een yah-koo-MEHCH", "Americas"],
+        ["K'iche'", "Katinwaj", "kah-teen-WAHJ", "Americas"],
+        ["Cherokee", "ᎬᎨᏳᎢ", "Gvgeyu'i", "Americas"],
+        ["Navajo", "Ayóóʼánííníshní", "ah-yoh-ah-nee-nish-nee", "Americas"],
+        ["Lakota", "Techihila", "teh-CHEE-hee-lah", "Americas"],
+        ["Ojibwe", "Gizaagin", "gih-ZAH-gin", "Americas"],
+        ["Cree", "Kisākihitin", "kih-sah-kih-hih-tin", "Americas"],
+        ["Inuktitut", "ᓇᒡᓕᒋᕙᒋᑦ", "Nagligivagit", "Americas"],
+        ["Greenlandic", "Asavakkit", "ah-sah-vahk-keet", "Americas"],
+        ["Haitian Creole", "Mwen renmen ou", "mwen ren-men oo", "Americas"],
+        ["Jamaican Patois", "Mi luv yuh", "", "Americas"],
+        ["Papiamento", "Mi stima bo", "", "Americas"],
+        ["Sranan Tongo", "Mi lobi yu", "", "Americas"],
+
+        // Europe
+        ["French", "Je t'aime", "zhuh tem", "Europe"],
+        ["Italian", "Ti amo", "", "Europe"],
+        ["Portuguese", "Amo-te", "", "Europe"],
+        ["German", "Ich liebe dich", "ikh LEE-beh dikh", "Europe"],
+        ["Dutch", "Ik hou van jou", "", "Europe"],
+        ["Luxembourgish", "Ech hunn dech gär", "", "Europe"],
+        ["Catalan", "T'estimo", "", "Europe"],
+        ["Galician", "Quérote", "", "Europe"],
+        ["Basque", "Maite zaitut", "MY-teh ZAI-toot", "Europe"],
+        ["Occitan", "T'aimi", "", "Europe"],
+        ["Asturian", "Quiérote", "", "Europe"],
+        ["Aragonese", "Te quero", "", "Europe"],
+        ["Corsican", "Ti tengu caru", "", "Europe"],
+        ["Sardinian", "T'amo", "", "Europe"],
+        ["Sicilian", "Ti vogghiu beni", "", "Europe"],
+        ["Venetian", "Te vojo ben", "", "Europe"],
+        ["Irish", "Tá grá agam duit", "taw graw ah-gum dwit", "Europe"],
+        ["Scottish Gaelic", "Tha gaol agam ort", "ha gurl ah-gum orst", "Europe"],
+        ["Welsh", "Rwy'n dy garu di", "royn duh GAH-ree dee", "Europe"],
+        ["Breton", "Da garout a ran", "", "Europe"],
+        ["Manx", "Ta graih aym ort", "", "Europe"],
+        ["Cornish", "My a'th kar", "", "Europe"],
+        ["Icelandic", "Ég elska þig", "yeh EL-ska thig", "Europe"],
+        ["Faroese", "Eg elski teg", "", "Europe"],
+        ["Norwegian", "Jeg elsker deg", "yay EL-sker dye", "Europe"],
+        ["Swedish", "Jag älskar dig", "yah EL-skar day", "Europe"],
+        ["Danish", "Jeg elsker dig", "yai EL-sker dye", "Europe"],
+        ["Finnish", "Minä rakastan sinua", "", "Europe"],
+        ["Estonian", "Ma armastan sind", "", "Europe"],
+        ["Latvian", "Es tevi mīlu", "", "Europe"],
+        ["Lithuanian", "Aš tave myliu", "", "Europe"],
+        ["Maltese", "Inħobbok", "in-HOB-bok", "Europe"],
+        ["Polish", "Kocham cię", "KO-ham cheh", "Europe"],
+        ["Czech", "Miluji tě", "MI-lu-yi tyeh", "Europe"],
+        ["Slovak", "Ľúbim ťa", "LYOO-bim tya", "Europe"],
+        ["Hungarian", "Szeretlek", "SEH-ret-lek", "Europe"],
+        ["Romanian", "Te iubesc", "teh yoo-BESK", "Europe"],
+        ["Greek", "Σ' αγαπώ", "S' agapó", "Europe"],
+        ["Albanian", "Të dua", "tuh DOO-ah", "Europe"],
+        ["Bulgarian", "Обичам те", "Obicham te", "Europe"],
+        ["Macedonian", "Те сакам", "Te sakam", "Europe"],
+        ["Serbian", "Волим те", "Volim te", "Europe"],
+        ["Croatian", "Volim te", "", "Europe"],
+        ["Bosnian", "Volim te", "", "Europe"],
+        ["Slovenian", "Ljubim te", "", "Europe"],
+        ["Ukrainian", "Я тебе кохаю", "Ya tebe kokhayu", "Europe"],
+        ["Belarusian", "Я цябе кахаю", "Ya tsyabe kakhayu", "Europe"],
+        ["Russian", "Я тебя люблю", "Ya tebya lyublyu", "Europe"],
+        ["Frisian", "Ik hâld fan dy", "", "Europe"],
+        ["Romansch", "Jau t'am", "", "Europe"],
+        ["Sorbian", "Lubuju će", "", "Europe"],
+        ["Kashubian", "Jô ce kòchóm", "", "Europe"],
+        ["Georgian", "მიყვარხარ", "Miqvarkhar", "Europe"],
+        ["Armenian", "Ես քեզ սիրում եմ", "Yes kez sirum em", "Europe"],
+
+        // Middle East & North Africa
+        ["Arabic", "أحبك", "Uhibbuka / Uhibbuki", "Middle East"],
+        ["Egyptian Arabic", "بحبك", "Bahebbak / Bahebbik", "Middle East"],
+        ["Levantine Arabic", "بْحِبَّك", "Bhebbak / Bhebbik", "Middle East"],
+        ["Moroccan Arabic", "كنبغيك", "Kanbghik", "Middle East"],
+        ["Hebrew", "אני אוהב אותך", "Ani ohev otakh", "Middle East"],
+        ["Yiddish", "איך האָב דיך ליב", "Ikh hob dikh lib", "Middle East"],
+        ["Persian (Farsi)", "دوستت دارم", "Dooset dāram", "Middle East"],
+        ["Dari", "دوستت دارم", "Doostet dāram", "Middle East"],
+        ["Pashto", "زه تا سره مینه لرم", "Za tā sara meena laram", "Middle East"],
+        ["Turkish", "Seni seviyorum", "seh-nee seh-vee-YOR-um", "Middle East"],
+        ["Azerbaijani", "Səni sevirəm", "", "Middle East"],
+        ["Kurdish (Kurmanji)", "Ez te hez dikim", "", "Middle East"],
+        ["Kurdish (Sorani)", "خۆشم دەوێیت", "Khoshm daweit", "Middle East"],
+        ["Berber (Tamazight)", "Ḥemmleɣ-k", "hem-LEGH-k", "Middle East"],
+
+        // South Asia
+        ["Hindi", "मैं तुमसे प्यार करता हूँ", "Main tumse pyaar karta hoon", "South Asia"],
+        ["Sanskrit", "अहं त्वां स्निह्यामि", "Aham tvām snihyāmi", "South Asia"],
+        ["Bengali", "আমি তোমায় ভালোবাসি", "Ami tomay bhalobashi", "South Asia"],
+        ["Odia", "ମୁଁ ତୁମକୁ ଭଲ ପାଏ", "Mun tumaku bhala pae", "South Asia"],
+        ["Assamese", "মই তোমাক ভাল পাওঁ", "Moi tomak bhal paon", "South Asia"],
+        ["Marathi", "मी तुझ्यावर प्रेम करतो", "Mi tujhyavar prem karto", "South Asia"],
+        ["Gujarati", "હું તને પ્રેમ કરું છું", "Hun tane prem karun chhun", "South Asia"],
+        ["Punjabi (Gurmukhi)", "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", "Main tainu pyaar karda haan", "South Asia"],
+        ["Urdu", "میں تم سے پیار کرتا ہوں", "Main tum se pyaar karta hoon", "South Asia"],
+        ["Tamil", "நான் உன்னை காதலிக்கிறேன்", "Naan unnai kaadhalikkiren", "South Asia"],
+        ["Telugu", "నేను నిన్ను ప్రేమిస్తున్నాను", "Nenu ninnu premistunnanu", "South Asia"],
+        ["Kannada", "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", "Naanu ninnannu preetisuttene", "South Asia"],
+        ["Malayalam", "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", "Njan ninne snehikkunnu", "South Asia"],
+        ["Tulu", "ಯಾನ್ ನಿನ್ನನ್ ಮೋಕೆ ಮಲ್ಪುವೆ", "Yaan ninnan moke malpuve", "South Asia"],
+        ["Konkani", "हांव तुजो मोग करतां", "Hanv tuzo mog kartam", "South Asia"],
+        ["Nepali", "म तिमीलाई माया गर्छु", "Ma timilai maya garchhu", "South Asia"],
+        ["Sinhala", "මම ඔයාට ආදරෙයි", "Mama oyata adarei", "South Asia"],
+        ["Dhivehi", "އަހަރެން ތިބާދެކެ ލޯބިވޭ", "Aharen thibaa dheke loabivey", "South Asia"],
+        ["Kashmiri", "مے چُھ ژے سٲتۍ لوٚب", "Me chu tse saet lob", "South Asia"],
+        ["Sindhi", "مان توکي پيار ڪريان ٿو", "Maan tokhe pyaar karyan tho", "South Asia"],
+        ["Maithili", "हम अहाँ सँ प्रेम करैत छी", "Ham ahaan san prem karait chhi", "South Asia"],
+        ["Bhojpuri", "हम तोहरा से प्यार करेनी", "Ham tohra se pyaar kareni", "South Asia"],
+        ["Dogri", "मैं तुगी प्यार करनां", "Main tugi pyaar karna", "South Asia"],
+        ["Manipuri", "ঐ নঙবু নুংশি", "Ei nangbu nungshi", "South Asia"],
+        ["Mizo", "Ka hmangaih che", "kah hmang-EYE cheh", "South Asia"],
+        ["Khasi", "Nga ieid ia phi", "", "South Asia"],
+        ["Tibetan", "ང་ཁྱེད་རང་ལ་དགའ་པོ་ཡོད།", "Nga khyed-rang-la dga'-po yod", "South Asia"],
+        ["Dzongkha", "ང་ཁྱོད་ལུ་དགའ་བས།", "Nga khyoed lu gaa wae", "South Asia"],
+        ["Balochi", "من تئی دوست داراں", "Man tai dost daran", "South Asia"],
+
+        // East & Central Asia
+        ["Mandarin (Simplified)", "我爱你", "Wǒ ài nǐ", "East Asia"],
+        ["Mandarin (Traditional)", "我愛你", "Wǒ ài nǐ", "East Asia"],
+        ["Cantonese", "我愛你", "Ngo oi nei", "East Asia"],
+        ["Hokkien (Taiwanese)", "我愛你", "Guá ài lí", "East Asia"],
+        ["Japanese", "愛してる", "Aishiteru", "East Asia"],
+        ["Korean", "사랑해요", "Saranghaeyo", "East Asia"],
+        ["Okinawan", "かなさんどー", "Kanasa-ndō", "East Asia"],
+        ["Mongolian", "Би чамд хайртай", "Bi chamd khairtai", "East Asia"],
+        ["Kazakh", "Мен сені жақсы көремін", "Men seni zhaqsy köremin", "East Asia"],
+        ["Uzbek", "Men seni sevaman", "", "East Asia"],
+        ["Kyrgyz", "Мен сени сүйөм", "Men seni süyöm", "East Asia"],
+        ["Turkmen", "Men seni söýýärin", "", "East Asia"],
+        ["Tajik", "Ман туро дӯст медорам", "Man turo dust medoram", "East Asia"],
+        ["Uyghur", "مەن سىزنى ياخشى كۆرىمەن", "Men sizni yaxshi körimen", "East Asia"],
+        ["Tatar", "Мин сине яратам", "Min sine yaratam", "East Asia"],
+        ["Bashkir", "Мин һине яратам", "Min hine yaratam", "East Asia"],
+        ["Chechen", "Суна хьо веза", "Suna hwo veza", "East Asia"],
+
+        // Southeast Asia & Oceania
+        ["Vietnamese", "Anh yêu em", "I love you (classic)", "SE Asia & Oceania"],
+        ["Thai", "ฉันรักเธอ", "Chan rak thoe", "SE Asia & Oceania"],
+        ["Lao", "ຂ້ອຍຮັກເຈົ້າ", "Khony hak chao", "SE Asia & Oceania"],
+        ["Khmer", "ខ្ញុំស្រឡាញ់អ្នក", "Knhom srolanh neak", "SE Asia & Oceania"],
+        ["Burmese", "မင်းကိုချစ်တယ်", "Min ko chit tel", "SE Asia & Oceania"],
+        ["Indonesian", "Aku cinta kamu", "", "SE Asia & Oceania"],
+        ["Malay", "Saya cinta padamu", "", "SE Asia & Oceania"],
+        ["Javanese", "Aku tresna marang sliramu", "", "SE Asia & Oceania"],
+        ["Sundanese", "Abdi bogoh ka anjeun", "", "SE Asia & Oceania"],
+        ["Balinese", "Tiang tresna teken adi", "", "SE Asia & Oceania"],
+        ["Minangkabau", "Aden cinto ka angkau", "", "SE Asia & Oceania"],
+        ["Tagalog", "Mahal kita", "", "SE Asia & Oceania"],
+        ["Cebuano", "Gihigugma ko ikaw", "", "SE Asia & Oceania"],
+        ["Ilocano", "Ay-ayaten ka", "", "SE Asia & Oceania"],
+        ["Hiligaynon", "Palangga ta ikaw", "", "SE Asia & Oceania"],
+        ["Kapampangan", "Kaluguran daka", "", "SE Asia & Oceania"],
+        ["Waray", "Hinigugma ko ikaw", "", "SE Asia & Oceania"],
+        ["Bicolano", "Namomotan ta ka", "", "SE Asia & Oceania"],
+        ["Tetum", "Ha'u hadomi ó", "", "SE Asia & Oceania"],
+        ["Tok Pisin", "Mi laikim yu", "", "SE Asia & Oceania"],
+        ["Chamorro", "Hu guaiya hao", "", "SE Asia & Oceania"],
+        ["Hawaiian", "Aloha au iā ʻoe", "ah-LOH-hah ow yah OY", "SE Asia & Oceania"],
+        ["Māori", "Kei te aroha au ki a koe", "kay teh ah-ROH-hah", "SE Asia & Oceania"],
+        ["Samoan", "Ou te alofa ia te oe", "", "SE Asia & Oceania"],
+        ["Tongan", "ʻOku ou ʻofa ʻiate koe", "", "SE Asia & Oceania"],
+        ["Fijian", "Au domoni iko", "", "SE Asia & Oceania"],
+        ["Tahitian", "Ua here au ia oe", "", "SE Asia & Oceania"],
+        ["Bislama", "Mi lavem yu", "", "SE Asia & Oceania"],
+        ["Marshallese", "Ij yokwe eok", "", "SE Asia & Oceania"],
+
+        // Sub-Saharan Africa
+        ["Swahili", "Nakupenda", "nah-koo-PEN-dah", "Africa"],
+        ["Amharic", "እወድሃለሁ", "Ewedihalehu", "Africa"],
+        ["Tigrinya", "የፍቅረካ እየ", "Yefqireka eye", "Africa"],
+        ["Oromo", "Sin jaaladha", "seen jah-LAH-dah", "Africa"],
+        ["Somali", "Waan ku jeclahay", "", "Africa"],
+        ["Hausa", "Ina son ka", "", "Africa"],
+        ["Yoruba", "Mo nífẹ̀ẹ́ rẹ", "moh NEE-feh reh", "Africa"],
+        ["Igbo", "A hụrụ m gị n'anya", "", "Africa"],
+        ["Wolof", "Dama la bëgg", "", "Africa"],
+        ["Fulfulde", "Mi yiɗi ma", "", "Africa"],
+        ["Bambara", "N b'i fɛ", "", "Africa"],
+        ["Twi (Akan)", "Medɔ wo", "meh-DO wuh", "Africa"],
+        ["Ewe", "Melɔ̃ wò", "", "Africa"],
+        ["Ga", "Misumɔ bo", "", "Africa"],
+        ["Lingala", "Nalingi yo", "", "Africa"],
+        ["Kinyarwanda", "Ndagukunda", "n-dah-goo-KOON-dah", "Africa"],
+        ["Kirundi", "Ndagukunda", "", "Africa"],
+        ["Luganda", "Nkwagala", "", "Africa"],
+        ["Chichewa", "Ndimakukonda", "", "Africa"],
+        ["Shona", "Ndinokuda", "n-dee-noh-KOO-dah", "Africa"],
+        ["Ndebele", "Ngiyakuthanda", "", "Africa"],
+        ["Zulu", "Ngiyakuthanda", "n-gee-yah-koo-TAHN-dah", "Africa"],
+        ["Xhosa", "Ndiyakuthanda", "n-dee-yah-koo-TAHN-dah", "Africa"],
+        ["Sesotho", "Ke a go rata", "", "Africa"],
+        ["Setswana", "Ke a go rata", "", "Africa"],
+        ["Swati", "Ngiyakutsandza", "", "Africa"],
+        ["Venda", "Ndi a ni funa", "", "Africa"],
+        ["Tsonga", "Ndza ku rhandza", "", "Africa"],
+        ["Afrikaans", "Ek het jou lief", "", "Africa"],
+        ["Malagasy", "Tiako ianao", "TEE-ah-koo ee-AH-ow", "Africa"],
+        ["Mauritian Creole", "Mo kontan twa", "", "Africa"],
+        ["Seychellois Creole", "Mon kontan ou", "", "Africa"],
+        ["Cape Verdean Creole", "N kre bu", "", "Africa"],
+
+        // Classical & World
+        ["Latin", "Te amo", "Classical Roman", "Classical & World"],
+        ["Ancient Greek", "Ἐγώ σε φιλῶ", "Egṓ se philô", "Classical & World"],
+        ["Old Norse", "Ek ann þér", "ehk ahn thehr", "Classical & World"],
+        ["Old English", "Ic lufie þē", "ich LOO-vee-eh thay", "Classical & World"],
+        ["Esperanto", "Mi amas vin", "", "Classical & World"],
+        ["Interlingua", "Io te ama", "", "Classical & World"],
+        ["Toki Pona", "Mi olin e sina", "", "Classical & World"],
+        ["Sign Language (ASL)", "I 🤟 U", "I Love You handshape", "Classical & World"]
+      ].map(([lang, phrase, pron, region], id) => ({
+        id,
+        lang,
+        phrase,
+        pron,
+        region
+      }));
+
+      const REGIONS = ["All", "Americas", "Europe", "Middle East", "South Asia", "East Asia", "SE Asia & Oceania", "Africa", "Classical & World"];
+
+      /* ------------------------------------------------------------------
+         2. Pink Glow Themes
+      ------------------------------------------------------------------ */
+      const THEMES = {
+        rose: {
+          name: "Rose Pink",
+          swatch: "#ff5ca8",
+          bgTop: "#090212",
+          bgMid: "#040108",
+          bgCore: "#3a0a2a",
+          nebulaA: "rgba(186, 40, 122, 0.17)",
+          nebulaB: "rgba(96, 26, 132, 0.16)",
+          nebulaC: "rgba(255, 110, 178, 0.10)",
+          coreGlow: [255, 86, 162],
+          frontCore: "#fff7fb",
+          frontGlow: "#ff55a6",
+          midGlow: "#ff85c2",
+          backColor: "#b82e72",
+          dustPalette: ["#ffe4f2", "#ff8bc4", "#ff479e", "#ffb8da", "#fff0d6"],
+          starTint: ["#ffffff", "#ffe2f1", "#e4eeff", "#fff0d2", "#f2dcff"],
+          meteorColor: "#ff9ed0",
+          accent: "#ff5ca8"
+        },
+        magenta: {
+          name: "Hot Magenta",
+          swatch: "#ff2ab8",
+          bgTop: "#0c0219",
+          bgMid: "#04010a",
+          bgCore: "#430638",
+          nebulaA: "rgba(255, 22, 168, 0.18)",
+          nebulaB: "rgba(116, 22, 200, 0.18)",
+          nebulaC: "rgba(255, 115, 222, 0.11)",
+          coreGlow: [255, 42, 184],
+          frontCore: "#fff6fd",
+          frontGlow: "#ff22b4",
+          midGlow: "#f46cff",
+          backColor: "#9c2294",
+          dustPalette: ["#ffe8fb", "#ff77dc", "#e834ff", "#ffb0f2", "#d8ecff"],
+          starTint: ["#ffffff", "#ffd9f8", "#dcd8ff", "#ffedf8", "#cce8ff"],
+          meteorColor: "#ff82e8",
+          accent: "#ff2ab8"
+        },
+        sakura: {
+          name: "Sakura Pearl",
+          swatch: "#ffa8c8",
+          bgTop: "#110714",
+          bgMid: "#06020b",
+          bgCore: "#441731",
+          nebulaA: "rgba(255, 168, 204, 0.15)",
+          nebulaB: "rgba(155, 86, 152, 0.13)",
+          nebulaC: "rgba(255, 214, 228, 0.11)",
+          coreGlow: [255, 166, 202],
+          frontCore: "#ffffff",
+          frontGlow: "#ff8fbd",
+          midGlow: "#ffc4dc",
+          backColor: "#b85c82",
+          dustPalette: ["#ffffff", "#ffd8e8", "#ffa1c6", "#ffe9d2", "#f9d6ff"],
+          starTint: ["#ffffff", "#ffe8f0", "#fff4df", "#e6f2ff", "#f8e2ff"],
+          meteorColor: "#ffd0e4",
+          accent: "#ff8fbd"
+        },
+        ruby: {
+          name: "Velvet Ruby",
+          swatch: "#ff336b",
+          bgTop: "#12020b",
+          bgMid: "#050106",
+          bgCore: "#460720",
+          nebulaA: "rgba(222, 32, 86, 0.19)",
+          nebulaB: "rgba(118, 16, 68, 0.16)",
+          nebulaC: "rgba(255, 102, 146, 0.10)",
+          coreGlow: [255, 51, 107],
+          frontCore: "#fff5f7",
+          frontGlow: "#ff2e6b",
+          midGlow: "#ff729a",
+          backColor: "#9c1b44",
+          dustPalette: ["#ffe4eb", "#ff6694", "#ff1f5e", "#ffb3c6", "#ffe4c2"],
+          starTint: ["#ffffff", "#ffdbe5", "#ffecc9", "#e6e0ff", "#ffd1de"],
+          meteorColor: "#ff85aa",
+          accent: "#ff336b"
+        }
+      };
+
+      /* ------------------------------------------------------------------
+         3. Deterministic Seeded RNG & 3D Heart Parametric Geometry
+      ------------------------------------------------------------------ */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rng = mulberry32(20261224);
+
+      // Classic heart 2D outline normalized to x in [-1, 1], y in [-0.906, 0.901]
+      function heartOutline(t) {
+        const s = Math.sin(t);
+        const x = s * s * s;
+        const y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5) / 16;
+        return [x, y];
+      }
+
+      // Seamless C-infinity plump 3D pillow heart (phi: 0=front center, PI/2=rim, PI=back center)
+      function heartSurface(t, phi) {
+        const [ox, oy] = heartOutline(t);
+        const cy = 0.08;
+        const sp = Math.sin(phi);
+        const cp = Math.cos(phi);
+        const r = Math.pow(Math.max(0, sp), 0.72);
+        const x = ox * r;
+        const y = cy + (oy - cy) * r;
+        const depthCenter = 0.57;
+        const localMod = 0.88 + 0.24 * Math.max(0, oy) - 0.30 * Math.pow(Math.max(0, -oy), 1.35);
+        const depth = depthCenter * (1 + r * (localMod - 1));
+        const z = depth * cp;
+        return { x, y, z, r, oy, cp };
+      }
+
+      // Build evenly spaced nodes: rim contour + blue-noise interior front/back
+      function buildHeartNodes(targetCount) {
+        // 1. Arc-length lookup table for heart outline
+        const samples = 1024;
+        const ts = new Float64Array(samples + 1);
+        const arc = new Float64Array(samples + 1);
+        let prev = heartOutline(0);
+        for (let i = 1; i <= samples; i++) {
+          const t = (i / samples) * Math.PI * 2;
+          const cur = heartOutline(t);
+          ts[i] = t;
+          arc[i] = arc[i - 1] + Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+          prev = cur;
+        }
+        const totalArc = arc[samples];
+
+        function tAtArc(target) {
+          let lo = 0, hi = samples;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (arc[mid] < target) lo = mid + 1;
+            else hi = mid;
+          }
+          const i0 = Math.max(0, lo - 1);
+          const span = Math.max(1e-9, arc[lo] - arc[i0]);
+          const f = (target - arc[i0]) / span;
+          return ts[i0] + f * (ts[lo] - ts[i0]);
+        }
+
+        const nodes = [];
+        // Pin 64 silhouette contour nodes (locks iconic heart cleft + tip!)
+        const rimCount = 64;
+        for (let i = 0; i < rimCount; i++) {
+          const s = (i / rimCount) * totalArc;
+          const t = tAtArc(s);
+          const p = heartSurface(t, Math.PI / 2);
+          nodes.push({ x: p.x, y: p.y, z: p.z, isRim: true });
+        }
+
+        // Candidate pool across entire front & back 3D surface weighted by surface element
+        const candidates = [];
+        const eps = 0.008;
+        let attempts = 0;
+        while (candidates.length < 3200 && attempts < 18000) {
+          attempts++;
+          const t = rng() * Math.PI * 2;
+          const phi = Math.acos(1 - 2 * rng()); // uniform on sphere
+          const p = heartSurface(t, phi);
+          const pt = heartSurface(t + eps, phi);
+          const pp = heartSurface(t, Math.min(Math.PI, phi + eps));
+          const ux = pt.x - p.x, uy = pt.y - p.y, uz = pt.z - p.z;
+          const vx = pp.x - p.x, vy = pp.y - p.y, vz = pp.z - p.z;
+          const area = Math.hypot(
+            uy * vz - uz * vy,
+            uz * vx - ux * vz,
+            ux * vy - uy * vx
+          ) / (Math.max(0.08, Math.sin(phi)));
+          // Normalize approx rejection probability
+          if (rng() * 0.00024 < area) {
+            candidates.push({ x: p.x, y: p.y, z: p.z });
+          }
+        }
+
+        // Best-candidate (Mitchell blue-noise) sampling so phrases sit evenly with zero clumps
+        const needed = Math.max(0, targetCount - nodes.length);
+        const batchSize = 26;
+        for (let k = 0; k < needed; k++) {
+          let best = null;
+          let bestDistSq = -1;
+          for (let b = 0; b < batchSize; b++) {
+            const c = candidates[Math.floor(rng() * candidates.length)];
+            let minDistSq = Infinity;
+            for (let j = 0; j < nodes.length; j++) {
+              const n = nodes[j];
+              const dx = c.x - n.x;
+              const dy = c.y - n.y;
+              const dz = c.z - n.z;
+              const dSq = dx * dx + dy * dy + dz * dz;
+              if (dSq < minDistSq) minDistSq = dSq;
+            }
+            if (minDistSq > bestDistSq) {
+              bestDistSq = minDistSq;
+              best = c;
+            }
+          }
+          if (best) nodes.push({ x: best.x, y: best.y, z: best.z, isRim: false });
+        }
+
+        // Gentle separation for extra crisp readability near cleft/front
+        const frontBias = nodes.map((n, i) => ({ n, i, score: n.z * 0.9 + (n.isRim ? 0.12 : 0) }));
+        frontBias.sort((a, b) => b.score - a.score);
+        // Return nodes with shuffled order except key frontmost iconic languages
+        return nodes;
+      }
+
+      // Shuffle helper
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Build 264 glowing phrase nodes (all 206 unique languages guaranteed + 58 front/back heroes!)
+      const TOTAL_PHRASE_NODES = 264;
+      const heartCoords = buildHeartNodes(TOTAL_PHRASE_NODES);
+
+      // Assign iconic front-center heroes so first glance showcases global diversity immediately
+      const HERO_LANG_NAMES = [
+        "English", "French", "Spanish", "Japanese", "Korean", "Hindi", "Arabic",
+        "Mandarin (Simplified)", "Italian", "Portuguese", "German", "Russian",
+        "Odia", "Bengali", "Tamil", "Telugu", "Greek", "Turkish", "Hebrew",
+        "Swahili", "Thai", "Vietnamese", "Persian (Farsi)", "Indonesian",
+        "Polish", "Hawaiian", "Irish", "Ukrainian", "Amharic", "Malayalam",
+        "Gujarati", "Punjabi (Gurmukhi)", "Kannada", "Marathi", "Tagalog"
+      ];
+      const byName = new Map(LANGUAGES.map((l) => [l.lang, l]));
+      const frontHeroes = [];
+      for (const name of HERO_LANG_NAMES) {
+        const found = byName.get(name);
+        if (found) frontHeroes.push(found);
+      }
+
+      // Place frontHeroes on the prominent front face (largest z, well-spaced!)
+      const frontOrder = heartCoords
+        .map((_, idx) => idx)
+        .sort((a, b) => heartCoords[b].z - heartCoords[a].z);
+
+      // Space hero slots nicely on the front (every other top-z node so heroes spread beautifully)
+      const heroSlots = [];
+      const usedSlots = new Set();
+      for (let i = 0; i < frontOrder.length && heroSlots.length < frontHeroes.length; i++) {
+        const idx = frontOrder[i];
+        if (i % 2 === 0) {
+          heroSlots.push(idx);
+          usedSlots.add(idx);
+        }
+      }
+      const phraseNodes = new Array(TOTAL_PHRASE_NODES);
+      heroSlots.forEach((slotIdx, i) => {
+        const c = heartCoords[slotIdx];
+        phraseNodes[slotIdx] = {
+          x: c.x, y: c.y, z: c.z,
+          isRim: c.isRim,
+          isHero: i < 20,
+          entry: frontHeroes[i],
+          twinklePhase: rng() * Math.PI * 2,
+          twinkleSpeed: 0.9 + rng() * 1.6,
+          sizeMul: 0.98 + rng() * 0.24
+        };
+      });
+
+      // Ensure EVERY language in LANGUAGES appears at least once in the heart
+      const placedIds = new Set(frontHeroes.map((h) => h.id));
+      const mustPlace = shuffle(LANGUAGES.filter((l) => !placedIds.has(l.id)));
+      const filler = [];
+      while (mustPlace.length + filler.length < TOTAL_PHRASE_NODES) {
+        filler.push(...shuffle(LANGUAGES));
+      }
+      const nonHeroStream = [...mustPlace, ...filler];
+      let streamIdx = 0;
+      for (let i = 0; i < TOTAL_PHRASE_NODES; i++) {
+        if (!phraseNodes[i]) {
+          const c = heartCoords[i];
+          const entry = nonHeroStream[streamIdx++];
+          // Slightly shorten ultra-long phrases ONLY for tiny distant sprite width balance (full text kept in card/tooltip!)
+          phraseNodes[i] = {
+            x: c.x, y: c.y, z: c.z,
+            isRim: c.isRim,
+            isHero: false,
+            entry,
+            twinklePhase: rng() * Math.PI * 2,
+            twinkleSpeed: 0.7 + rng() * 1.9,
+            sizeMul: c.isRim ? (0.86 + rng() * 0.18) : (0.82 + rng() * 0.30)
+          };
+        }
+      }
+
+      // Map language id -> its most prominent (frontmost) node index for search/tour navigation
+      const primaryNodeForLang = new Map();
+      phraseNodes.forEach((node, idx) => {
+        const id = node.entry.id;
+        if (!primaryNodeForLang.has(id) || node.z > phraseNodes[primaryNodeForLang.get(id)].z) {
+          primaryNodeForLang.set(id, idx);
+        }
+      });
+
+      /* ------------------------------------------------------------------
+         4. Heart Stardust Shell + Empty Space Shining Stars + Shooting Stars
+      ------------------------------------------------------------------ */
+      const DUST_COUNT = 1550;
+      const heartDust = [];
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const isContour = i < 420;
+        const t = rng() * Math.PI * 2;
+        const phi = isContour
+          ? (Math.PI / 2 + (rng() - 0.5) * 0.24)
+          : Math.acos(1 - 2 * rng());
+        const p = heartSurface(t, phi);
+        const shellScale = isContour ? (0.985 + rng() * 0.06) : (0.86 + rng() * 0.17);
+        heartDust.push({
+          x: p.x * shellScale,
+          y: p.y * shellScale,
+          z: p.z * shellScale,
+          size: isContour ? (0.9 + rng() * 2.1) : (0.6 + rng() * 1.8),
+          colorIdx: Math.floor(rng() * 5),
+          phase: rng() * Math.PI * 2,
+          speed: 1.2 + rng() * 2.8,
+          isSparkle: rng() < (isContour ? 0.14 : 0.05)
+        });
+      }
+
+      // Subtle floating outer fairy stardust halo orbiting loosely near the heart
+      const HALO_COUNT = 110;
+      const auraDust = [];
+      for (let i = 0; i < HALO_COUNT; i++) {
+        const theta = rng() * Math.PI * 2;
+        const elev = (rng() - 0.5) * Math.PI * 0.85;
+        const rad = 1.26 + rng() * 1.15;
+        auraDust.push({
+          x: rad * Math.cos(elev) * Math.cos(theta),
+          y: rad * Math.sin(elev) * 0.9,
+          z: rad * Math.cos(elev) * Math.sin(theta),
+          driftSpeed: (0.04 + rng() * 0.09) * (rng() < 0.5 ? 1 : -1),
+          size: 0.7 + rng() * 1.9,
+          phase: rng() * Math.PI * 2,
+          speed: 0.9 + rng() * 2.1,
+          colorIdx: Math.floor(rng() * 5),
+          isSparkle: rng() < 0.22
+        });
+      }
+
+      // 3D Starfield in empty space surrounding the heart
+      const STAR_COUNT = 1080;
+      const stars = [];
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const u = rng();
+        const v = rng();
+        const theta = u * 2 * Math.PI;
+        const phi = Math.acos(2 * v - 1);
+        const radius = 5.5 + Math.pow(rng(), 0.72) * 20;
+        const tier = i < 44 ? 2 : (i < 245 ? 1 : 0); // 2 = hero 4-point shining starburst, 1 = bright glow star, 0 = micro pinpoint
+        stars.push({
+          x: radius * Math.sin(phi) * Math.cos(theta),
+          y: radius * Math.sin(phi) * Math.sin(theta),
+          z: radius * Math.cos(phi),
+          tier,
+          size: tier === 2 ? (1.7 + rng() * 1.9) : (tier === 1 ? (1.0 + rng() * 1.3) : (0.55 + rng() * 0.9)),
+          spikeLen: tier === 2 ? (8.5 + rng() * 11.5) : 0,
+          hasEightSpikes: tier === 2 && rng() < 0.28,
+          colorIdx: Math.floor(rng() * 5),
+          phase: rng() * Math.PI * 2,
+          speed: tier === 2 ? (1.0 + rng() * 1.4) : (0.5 + rng() * 2.4),
+          baseAlpha: tier === 2 ? (0.76 + rng() * 0.2) : (tier === 1 ? (0.48 + rng() * 0.38) : (0.26 + rng() * 0.52))
+        });
+      }
+
+      // Active shooting stars & click burst sparks
+      const meteors = [];
+      let nextMeteorAt = 1.6;
+      const bursts = [];
+
+      /* ------------------------------------------------------------------
+         5. Canvas Setup, Sprite Pre-Rendering (Crisp Multilingual HarfBuzz!)
+      ------------------------------------------------------------------ */
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const FONT_STACK = `"Segoe UI", "Helvetica Neue", "Noto Sans", "PingFang SC", "Microsoft YaHei", "Microsoft JhengHei", "Yu Gothic", "Malgun Gothic", "Nirmala UI", "Leelawadee UI", "Myanmar Text", "Ebrima", "Gadugi", "Sylfaen", "MV Boli", "Microsoft Himalaya", "Segoe UI Emoji", sans-serif`;
+      const ENGLISH_FONT_STACK = `"Lucida Calligraphy", "Monotype Corsiva", "Gabriola", "Palatino Linotype", "Georgia", cursive, serif`;
+
+      let currentThemeKey = "ruby";
+      let theme = THEMES[currentThemeKey];
+      let bgCanvas = null;
+      let glowDotCanvas = null;
+      let heartHaloCanvas = null;
+      const spriteCache = new Map(); // id -> { canvas, w, h, ratio }
+
+      // Pre-render soft cosmic nebula backdrop for ultra-smooth 60 FPS
+      function buildBackdrop() {
+        const bw = 640;
+        const bh = 360;
+        const off = document.createElement("canvas");
+        off.width = bw;
+        off.height = bh;
+        const g = off.getContext("2d");
+
+        const base = g.createRadialGradient(bw * 0.5, bh * 0.48, 12, bw * 0.5, bh * 0.5, Math.max(bw, bh) * 0.72);
+        base.addColorStop(0, theme.bgCore);
+        base.addColorStop(0.38, theme.bgTop);
+        base.addColorStop(1, theme.bgMid);
+        g.fillStyle = base;
+        g.fillRect(0, 0, bw, bh);
+
+        const clouds = [
+          { x: 0.22, y: 0.24, r: 0.42, c: theme.nebulaB },
+          { x: 0.78, y: 0.28, r: 0.36, c: theme.nebulaA },
+          { x: 0.32, y: 0.78, r: 0.38, c: theme.nebulaA },
+          { x: 0.74, y: 0.76, r: 0.44, c: theme.nebulaB },
+          { x: 0.50, y: 0.50, r: 0.34, c: theme.nebulaC }
+        ];
+        g.globalCompositeOperation = "screen";
+        for (const cl of clouds) {
+          const rg = g.createRadialGradient(bw * cl.x, bh * cl.y, 0, bw * cl.x, bh * cl.y, bw * cl.r);
+          rg.addColorStop(0, cl.c);
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = rg;
+          g.fillRect(0, 0, bw, bh);
+        }
+        bgCanvas = off;
+      }
+
+      // Pre-render soft radial glow sprite for particles & stars
+      function buildGlowSprite() {
+        const s = 64;
+        const off = document.createElement("canvas");
+        off.width = s;
+        off.height = s;
+        const g = off.getContext("2d");
+        const rg = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+        rg.addColorStop(0, "rgba(255,255,255,1)");
+        rg.addColorStop(0.18, "rgba(255,240,250,0.9)");
+        rg.addColorStop(0.45, "rgba(255,150,205,0.28)");
+        rg.addColorStop(1, "rgba(255,80,160,0)");
+        g.fillStyle = rg;
+        g.fillRect(0, 0, s, s);
+        glowDotCanvas = off;
+      }
+
+      // Pre-render soft translucent inner 3D heart-shaped pink aura glow
+      function buildHeartHalo() {
+        const s = 320;
+        const off = document.createElement("canvas");
+        off.width = s;
+        off.height = s;
+        const g = off.getContext("2d");
+        const [cr, cg, cb] = theme.coreGlow;
+        g.save();
+        g.translate(s / 2, s * 0.5);
+        g.scale(s * 0.34, -s * 0.34);
+
+        // Multi-layer soft glowing inner heart silhouettes aligned with heartOutline
+        const layers = [
+          { sc: 1.06, a: 0.09, blur: 20 },
+          { sc: 0.88, a: 0.12, blur: 14 },
+          { sc: 0.66, a: 0.11, blur: 10 },
+          { sc: 0.40, a: 0.08, blur: 8 }
+        ];
+        for (const lay of layers) {
+          g.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const t = (i / 120) * Math.PI * 2;
+            const [hx, hy] = heartOutline(t);
+            const px = hx * lay.sc;
+            const py = hy * lay.sc;
+            if (i === 0) g.moveTo(px, py);
+            else g.lineTo(px, py);
+          }
+          g.closePath();
+          g.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${lay.a})`;
+          g.shadowColor = `rgba(${cr}, ${cg}, ${cb}, 0.50)`;
+          g.shadowBlur = lay.blur;
+          g.fill();
+        }
+        g.restore();
+        heartHaloCanvas = off;
+      }
+
+      // Helper to paint exclusive dark lovey-dovey red English calligraphy with crisp rose-crimson rim & glow
+      function drawExclusiveEnglish(targetCtx, text, x, y, fontPx, isBack) {
+        targetCtx.save();
+        targetCtx.font = `italic 600 ${fontPx.toFixed(1)}px ${ENGLISH_FONT_STACK}`;
+        targetCtx.textAlign = "center";
+        targetCtx.textBaseline = "middle";
+        targetCtx.lineJoin = "round";
+
+        if (isBack) {
+          targetCtx.shadowColor = "rgba(196, 26, 68, 0.65)";
+          targetCtx.shadowBlur = 7;
+          targetCtx.fillStyle = "#6e081f";
+          targetCtx.fillText(text, x, y);
+        } else {
+          // Soft ruby-rose outer glow so dark crimson pops vividly against velvet space
+          targetCtx.shadowColor = "rgba(255, 64, 114, 0.92)";
+          targetCtx.shadowBlur = Math.min(26, fontPx * 0.56);
+          targetCtx.fillStyle = "#a30b2d";
+          targetCtx.fillText(text, x, y);
+
+          // Lush dark lovey-dovey crimson vertical gradient fill
+          const grad = targetCtx.createLinearGradient(x, y - fontPx * 0.52, x, y + fontPx * 0.52);
+          grad.addColorStop(0, "#d4143c");
+          grad.addColorStop(0.48, "#8c0521");
+          grad.addColorStop(1, "#4d0212");
+
+          // Hairline blush-rose rim keeps the exclusive calligraphy sharp on dark ruby
+          targetCtx.shadowBlur = 0;
+          targetCtx.strokeStyle = "rgba(255, 178, 200, 0.62)";
+          targetCtx.lineWidth = Math.max(0.65, fontPx * 0.032);
+          targetCtx.strokeText(text, x, y);
+
+          targetCtx.fillStyle = grad;
+          targetCtx.fillText(text, x, y);
+        }
+        targetCtx.restore();
+      }
+
+      // Build crisp high-DPI glowing text sprites in TWO depth tints (front bright blush-pink & back deep velvet-rose!)
+      // Normalized width keeps long phrases harmonious alongside short phrases like "Te amo" or "愛してる".
+      function buildLanguageSprites() {
+        spriteCache.clear();
+        const pad = 18;
+        const measure = document.createElement("canvas").getContext("2d");
+
+        for (const entry of LANGUAGES) {
+          const isEnglish = entry.lang === "English";
+          const fontSize = isEnglish ? 34 : 26;
+          const fontExpr = isEnglish
+            ? `italic 600 ${fontSize}px ${ENGLISH_FONT_STACK}`
+            : `600 ${fontSize}px ${FONT_STACK}`;
+          measure.font = fontExpr;
+
+          const text = entry.phrase;
+          const metrics = measure.measureText(text);
+          const rawW = Math.max(24, metrics.width);
+          // Smoothly scale very wide phrases slightly so neighboring nodes never swallow each other
+          const widthBalance = isEnglish ? 1.0 : Math.max(0.60, Math.min(1.0, 155 / rawW));
+          const textW = Math.ceil(rawW);
+          const textH = Math.ceil(fontSize * 1.56);
+          const cw = textW + pad * 2;
+          const ch = textH + pad * 2;
+
+          // Front sprite
+          const frontOff = document.createElement("canvas");
+          frontOff.width = cw;
+          frontOff.height = ch;
+          const fg = frontOff.getContext("2d");
+          if (isEnglish) {
+            drawExclusiveEnglish(fg, text, cw / 2, ch / 2, fontSize, false);
+          } else {
+            fg.font = fontExpr;
+            fg.textAlign = "center";
+            fg.textBaseline = "middle";
+            fg.shadowColor = theme.frontGlow;
+            fg.shadowBlur = 11;
+            fg.fillStyle = theme.frontGlow;
+            fg.fillText(text, cw / 2, ch / 2);
+            fg.shadowColor = theme.midGlow;
+            fg.shadowBlur = 4;
+            fg.fillStyle = theme.midGlow;
+            fg.fillText(text, cw / 2, ch / 2);
+            fg.shadowBlur = 0;
+            fg.fillStyle = theme.frontCore;
+            fg.fillText(text, cw / 2, ch / 2);
+          }
+
+          // Back sprite
+          const backOff = document.createElement("canvas");
+          backOff.width = cw;
+          backOff.height = ch;
+          const bg = backOff.getContext("2d");
+          if (isEnglish) {
+            drawExclusiveEnglish(bg, text, cw / 2, ch / 2, fontSize, true);
+          } else {
+            bg.font = `500 ${fontSize}px ${FONT_STACK}`;
+            bg.textAlign = "center";
+            bg.textBaseline = "middle";
+            bg.shadowColor = theme.backColor;
+            bg.shadowBlur = 6;
+            bg.fillStyle = theme.backColor;
+            bg.fillText(text, cw / 2, ch / 2);
+          }
+
+          spriteCache.set(entry.id, {
+            front: frontOff,
+            back: backOff,
+            w: cw,
+            h: ch,
+            textW,
+            fontSize,
+            widthBalance,
+            isEnglish
+          });
+        }
+      }
+
+      function applyTheme(key) {
+        if (!THEMES[key]) return;
+        currentThemeKey = key;
+        theme = THEMES[key];
+        document.documentElement.style.setProperty("--accent", theme.accent);
+        document.documentElement.style.setProperty("--accent-glow", theme.accent + "73");
+        buildBackdrop();
+        buildHeartHalo();
+        buildLanguageSprites();
+        document.querySelectorAll(".swatch-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.theme === key);
+        });
+      }
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /* ------------------------------------------------------------------
+         6. Camera & Smooth Interactive State
+      ------------------------------------------------------------------ */
+      const MIN_DIST = 1.15;   // deep intimate close-up where each "I love you" gleams cleanly!
+      const MAX_DIST = 8.8;    // wide grand galaxy view
+      const DEFAULT_DIST = 4.65;
+
+      const cam = {
+        yaw: 0.14,
+        pitch: 0.08,
+        dist: DEFAULT_DIST,
+        targetYaw: 0.14,
+        targetPitch: 0.08,
+        targetDist: DEFAULT_DIST,
+        velYaw: 0,
+        velPitch: 0,
+        panX: 0,
+        panY: 0,
+        targetPanX: 0,
+        targetPanY: 0
+      };
+
+      let autoRotate = true;
+      let heartbeatOn = true;
+      let meteorsOn = true;
+      let zoomLabelsOn = true;
+      let tourActive = false;
+      let tourTimer = 0;
+      let hoveredNodeIdx = -1;
+      let selectedNodeIdx = -1;
+      let focusDim = 0; // smoothly fades 0 -> 1 when a phrase is focused for clear spotlight isolation!
+      let hintDismissed = false;
+      let lastPointerScreen = { x: -999, y: -999 };
+      let projectedPhrases = []; // screen hit-testing cache for current frame
+
+      function distToZoomPct(dist) {
+        // Non-linear smooth slider: 0 = MAX_DIST, 100 = MIN_DIST
+        const t = (Math.log(MAX_DIST) - Math.log(dist)) / (Math.log(MAX_DIST) - Math.log(MIN_DIST));
+        return Math.max(0, Math.min(100, t * 100));
+      }
+      function zoomPctToDist(pct) {
+        const t = Math.max(0, Math.min(1, pct / 100));
+        return Math.exp(Math.log(MAX_DIST) - t * (Math.log(MAX_DIST) - Math.log(MIN_DIST)));
+      }
+      function updateZoomUI() {
+        const slider = document.getElementById("zoomSlider");
+        const pctEl = document.getElementById("zoomPct");
+        slider.value = Math.round(distToZoomPct(cam.targetDist));
+        const mult = DEFAULT_DIST / cam.dist;
+        pctEl.textContent = mult.toFixed(1) + "×";
+      }
+
+      // Compute camera angles that place a 3D heart point directly in front of the viewer (+Z)
+      function focusOnNode(idx, zoomGap = 1.08) {
+        if (idx < 0 || idx >= phraseNodes.length) return;
+        selectedNodeIdx = idx;
+        palettePopover.classList.remove("open");
+        styleBtn.classList.remove("active");
+        const n = phraseNodes[idx];
+        const desiredYaw = -Math.atan2(n.x, n.z);
+        const xz = Math.hypot(n.x, n.z);
+        const desiredPitch = Math.atan2(n.y, xz);
+        const surfaceDist = Math.hypot(n.x, n.y, n.z) * 1.38;
+
+        let diff = desiredYaw - cam.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        cam.targetYaw = cam.yaw + diff;
+        cam.targetPitch = Math.max(-1.35, Math.min(1.35, desiredPitch));
+        cam.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, surfaceDist + zoomGap));
+        cam.velYaw = 0;
+        cam.velPitch = 0;
+        autoRotate = false;
+        updateRotateBtn();
+        updateZoomUI();
+        showFocusCard(n.entry);
+        highlightDrawerSelection(n.entry.id);
+        dismissHint();
+
+        spawnBurst(width * 0.5, height * 0.5, 16);
+      }
+
+      function focusOnLanguageId(id) {
+        const idx = primaryNodeForLang.get(id);
+        if (idx !== undefined) {
+          focusOnNode(idx, 1.12);
+        }
+      }
+
+      function resetView() {
+        selectedNodeIdx = -1;
+        tourActive = false;
+        updateTourBtn();
+        closeFocusCard();
+        highlightDrawerSelection(-1);
+        cam.targetYaw = 0;
+        cam.targetPitch = 0.06;
+        cam.targetDist = DEFAULT_DIST;
+        cam.velYaw = 0;
+        cam.velPitch = 0;
+        autoRotate = true;
+        updateRotateBtn();
+        updateZoomUI();
+      }
+
+      function rotate3D(x, y, z, yaw, pitch) {
+        // Rotate around Y (yaw)
+        const cy = Math.cos(yaw);
+        const sy = Math.sin(yaw);
+        const x1 = x * cy + z * sy;
+        const z1 = -x * sy + z * cy;
+        // Rotate around X (pitch)
+        const cp = Math.cos(pitch);
+        const sp = Math.sin(pitch);
+        const y2 = y * cp - z1 * sp;
+        const z2 = y * sp + z1 * cp;
+        return { x: x1, y: y2, z: z2 };
+      }
+
+      // Authentic lub-dub double heartbeat curve
+      function heartbeatScale(time) {
+        if (!heartbeatOn) return 1.0;
+        const cycle = (time * 0.78) % 1.0; // ~47 calm romantic bpm
+        let pulse = 0;
+        if (cycle < 0.14) {
+          pulse = Math.sin((cycle / 0.14) * Math.PI) * 0.048;
+        } else if (cycle >= 0.20 && cycle < 0.34) {
+          pulse = Math.sin(((cycle - 0.20) / 0.14) * Math.PI) * 0.032;
+        }
+        return 1.0 + pulse;
+      }
+
+      /* ------------------------------------------------------------------
+         7. Spawning Shooting Stars & Sparkle Bursts
+      ------------------------------------------------------------------ */
+      function spawnMeteor() {
+        const fromLeft = rng() < 0.55;
+        const startX = fromLeft ? -0.1 * width + rng() * width * 0.55 : width * (0.45 + rng() * 0.65);
+        const startY = -0.05 * height + rng() * height * 0.48;
+        const angle = fromLeft ? (0.36 + rng() * 0.38) : (Math.PI - 0.36 - rng() * 0.38);
+        const speed = 420 + rng() * 340;
+        meteors.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 90 + rng() * 110,
+          life: 0,
+          maxLife: 0.7 + rng() * 0.65
+        });
+      }
+
+      function spawnBurst(sx, sy, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (rng() - 0.5) * 0.4;
+          const spd = 45 + rng() * 125;
+          bursts.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 1.5 + rng() * 2.8,
+            life: 0,
+            maxLife: 0.55 + rng() * 0.55,
+            color: theme.dustPalette[i % theme.dustPalette.length]
+          });
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         8. Drawing Helpers (4-Point & 8-Point Starbursts, Crisp Vector Text)
+      ------------------------------------------------------------------ */
+      function drawStarburst(sx, sy, spikeLen, coreSize, alpha, color, eightSpikes) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.globalAlpha = alpha;
+
+        // Soft glowing corona
+        const haloR = spikeLen * 0.85;
+        ctx.drawImage(glowDotCanvas, -haloR, -haloR, haloR * 2, haloR * 2);
+
+        // Razor-thin tapered 4-point diffraction spikes
+        const drawSpike = (angle, len, thickness) => {
+          ctx.save();
+          ctx.rotate(angle);
+          const grad = ctx.createLinearGradient(-len, 0, len, 0);
+          grad.addColorStop(0, "rgba(255,255,255,0)");
+          grad.addColorStop(0.42, color);
+          grad.addColorStop(0.5, "#ffffff");
+          grad.addColorStop(0.58, color);
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(-len, 0);
+          ctx.quadraticCurveTo(0, -thickness, len, 0);
+          ctx.quadraticCurveTo(0, thickness, -len, 0);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawSpike(0, spikeLen, Math.max(0.7, coreSize * 0.34));
+        drawSpike(Math.PI / 2, spikeLen, Math.max(0.7, coreSize * 0.34));
+        if (eightSpikes) {
+          drawSpike(Math.PI / 4, spikeLen * 0.52, Math.max(0.5, coreSize * 0.2));
+          drawSpike(-Math.PI / 4, spikeLen * 0.52, Math.max(0.5, coreSize * 0.2));
+        }
+
+        // Hot diamond center
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 0, coreSize * 0.58, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------
+         9. Main Animation & Rendering Loop
+      ------------------------------------------------------------------ */
+      let lastTime = performance.now();
+      let elapsed = 0;
+
+      function frame(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        elapsed += dt;
+
+        // Cinematic Tour Mode
+        if (tourActive) {
+          tourTimer -= dt;
+          if (tourTimer <= 0) {
+            const pick = HERO_LANG_NAMES.length > 0 && rng() < 0.4
+              ? primaryNodeForLang.get(byName.get(HERO_LANG_NAMES[Math.floor(rng() * HERO_LANG_NAMES.length)])?.id)
+              : Math.floor(rng() * phraseNodes.length);
+            if (pick !== undefined) {
+              selectedNodeIdx = pick;
+              const n = phraseNodes[pick];
+              const desiredYaw = -Math.atan2(n.x, n.z);
+              const xz = Math.hypot(n.x, n.z);
+              let diff = desiredYaw - cam.yaw;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              cam.targetYaw = cam.yaw + diff;
+              cam.targetPitch = Math.max(-1.25, Math.min(1.25, Math.atan2(n.y, xz)));
+              cam.targetDist = Math.hypot(n.x, n.y, n.z) * 1.38 + 1.18 + rng() * 0.18;
+              showFocusCard(n.entry);
+              highlightDrawerSelection(n.entry.id);
+              updateZoomUI();
+            }
+            tourTimer = 4.2;
+          }
+        }
+
+        // Smooth auto-rotation & inertia damping
+        if (!isDragging) {
+          if (autoRotate && !tourActive) {
+            cam.targetYaw += dt * 0.21;
+          }
+          cam.targetYaw += cam.velYaw * dt;
+          cam.targetPitch += cam.velPitch * dt;
+          cam.velYaw *= Math.pow(0.06, dt);
+          cam.velPitch *= Math.pow(0.06, dt);
+          cam.targetPitch = Math.max(-1.42, Math.min(1.42, cam.targetPitch));
+        }
+
+        const ease = 1 - Math.pow(0.0012, dt);
+        cam.yaw += (cam.targetYaw - cam.yaw) * ease;
+        cam.pitch += (cam.targetPitch - cam.pitch) * ease;
+        cam.dist += (cam.targetDist - cam.dist) * (1 - Math.pow(0.0008, dt));
+
+        // Smooth spotlight dimming transition when a phrase is selected
+        const targetDim = selectedNodeIdx >= 0 ? 1 : 0;
+        focusDim += (targetDim - focusDim) * (1 - Math.pow(0.004, dt));
+
+        // Update zoom label live during smooth zoom
+        if (Math.abs(cam.targetDist - cam.dist) > 0.004) {
+          document.getElementById("zoomPct").textContent = (DEFAULT_DIST / cam.dist).toFixed(1) + "×";
+        }
+
+        // Projection parameters
+        const minSide = Math.min(width, height);
+        const focal = minSide * 0.92;
+        const cx = width * 0.5;
+        const cy = height * 0.5 + Math.sin(elapsed * 0.95) * 6.0; // delicate floating bob
+        const beat = heartbeatScale(elapsed);
+        const heartBaseScale = 1.38 * beat;
+
+        // 1. Background Deep Cosmic Nebula (overdraw 2px so zero subpixel edge seam!)
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = theme.bgMid;
+        ctx.fillRect(0, 0, width, height);
+        if (bgCanvas) {
+          const scale = Math.max((width + 4) / bgCanvas.width, (height + 4) / bgCanvas.height);
+          const bw = bgCanvas.width * scale;
+          const bh = bgCanvas.height * scale;
+          ctx.drawImage(bgCanvas, (width - bw) * 0.5, (height - bh) * 0.5, bw, bh);
+        }
+
+        // Subtle breathing atmospheric pink glow centered behind the heart
+        const auraRadius = (focal * 1.35) / Math.max(1.3, cam.dist);
+        const auraAlpha = 0.16 + (beat - 1) * 1.6;
+        ctx.globalCompositeOperation = "screen";
+        const [cr, cg, cb] = theme.coreGlow;
+        const bgAura = ctx.createRadialGradient(cx, cy, auraRadius * 0.06, cx, cy, auraRadius * 1.25);
+        bgAura.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${auraAlpha.toFixed(3)})`);
+        bgAura.addColorStop(0.45, `rgba(${cr}, ${Math.round(cg * 0.62)}, ${cb}, ${(auraAlpha * 0.34).toFixed(3)})`);
+        bgAura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = bgAura;
+        ctx.fillRect(0, 0, width, height);
+
+        // 2. Shining Stars in Empty Space (3D parallax shell!)
+        ctx.globalCompositeOperation = "lighter";
+        const starYaw = cam.yaw * 0.42 + elapsed * 0.006;
+        const starPitch = cam.pitch * 0.42;
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const r = rotate3D(st.x, st.y, st.z, starYaw, starPitch);
+          const zCam = cam.dist * 0.35 + (r.z + 18); // always behind foreground
+          if (zCam < 1.2) continue;
+          const sx = cx + (r.x / zCam) * focal * 2.2;
+          const sy = cy - (r.y / zCam) * focal * 2.2;
+          if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue;
+
+          const twinkle = 0.52 + 0.48 * Math.sin(elapsed * st.speed + st.phase);
+          const alpha = st.baseAlpha * twinkle;
+          const col = theme.starTint[st.colorIdx];
+
+          if (st.tier === 2) {
+            const sp = st.spikeLen * (0.72 + 0.48 * twinkle);
+            drawStarburst(sx, sy, sp, st.size, alpha, col, st.hasEightSpikes);
+          } else if (st.tier === 1) {
+            const hs = st.size * 5.2;
+            ctx.globalAlpha = alpha * 0.72;
+            ctx.drawImage(glowDotCanvas, sx - hs, sy - hs, hs * 2, hs * 2);
+            ctx.globalAlpha = Math.min(1, alpha * 1.15);
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(sx, sy, st.size * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = col;
+            ctx.fillRect(sx - st.size * 0.5, sy - st.size * 0.5, st.size, st.size);
+          }
+        }
+
+        // 3. Occasional Graceful Shooting Stars across Empty Space
+        if (meteorsOn) {
+          nextMeteorAt -= dt;
+          if (nextMeteorAt <= 0 && meteors.length < 3) {
+            spawnMeteor();
+            nextMeteorAt = 2.0 + rng() * 3.8;
+          }
+        }
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.life += dt;
+          if (m.life >= m.maxLife) {
+            meteors.splice(i, 1);
+            continue;
+          }
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          const p = m.life / m.maxLife;
+          const fade = Math.sin(p * Math.PI);
+          const mag = Math.hypot(m.vx, m.vy);
+          const tx = m.x - (m.vx / mag) * m.len;
+          const ty = m.y - (m.vy / mag) * m.len;
+
+          const grad = ctx.createLinearGradient(tx, ty, m.x, m.y);
+          grad.addColorStop(0, "rgba(255,150,210,0)");
+          grad.addColorStop(0.65, theme.meteorColor);
+          grad.addColorStop(1, "#ffffff");
+          ctx.globalAlpha = fade * 0.9;
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.0 * (0.6 + 0.4 * fade);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(m.x, m.y);
+          ctx.stroke();
+
+          drawStarburst(m.x, m.y, 12 * fade, 2.0, fade * 0.95, theme.meteorColor, false);
+        }
+
+        // 4. Translucent Glowing Pink Heart Core Halo (beats gently inside!)
+        if (heartHaloCanvas) {
+          const haloWorldSize = 2.95 * heartBaseScale;
+          const haloPx = (haloWorldSize / Math.max(1.1, cam.dist)) * focal;
+          ctx.globalCompositeOperation = "screen";
+          ctx.globalAlpha = (0.44 + (beat - 1) * 2.2) * (1 - focusDim * 0.38);
+          ctx.drawImage(heartHaloCanvas, cx - haloPx * 0.5, cy - haloPx * 0.5, haloPx, haloPx);
+        }
+
+        // 5. Outer Floating Rose Stardust Aura
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < auraDust.length; i++) {
+          const d = auraDust[i];
+          const rot = rotate3D(d.x, d.y, d.z, cam.yaw + elapsed * d.driftSpeed, cam.pitch);
+          const zCam = cam.dist - rot.z;
+          if (zCam <= 0.18) continue;
+          const inv = focal / zCam;
+          const sx = cx + rot.x * inv;
+          const sy = cy - rot.y * inv;
+          if (sx < -40 || sx > width + 40 || sy < -40 || sy > height + 40) continue;
+
+          const tw = 0.45 + 0.55 * Math.sin(elapsed * d.speed + d.phase);
+          const size = d.size * (inv / 220);
+          if (d.isSparkle && tw > 0.72) {
+            drawStarburst(sx, sy, Math.min(18, size * 6.5), Math.max(0.8, size * 0.8), tw * 0.85, theme.dustPalette[d.colorIdx], false);
+          } else {
+            const hs = Math.max(2, size * 4.2);
+            ctx.globalAlpha = tw * 0.58;
+            ctx.drawImage(glowDotCanvas, sx - hs, sy - hs, hs * 2, hs * 2);
+          }
+        }
+
+        // 6. Build Depth-Sorted Draw Queue for BOTH Heart Stardust & "I Love You" Phrases
+        //    (True interleaved 3D depth sorting: back phrases → core glow → front phrases!)
+        const drawList = [];
+
+        // Heart surface stardust particles
+        for (let i = 0; i < heartDust.length; i++) {
+          const d = heartDust[i];
+          const rot = rotate3D(d.x * heartBaseScale, d.y * heartBaseScale, d.z * heartBaseScale, cam.yaw, cam.pitch);
+          const zCam = cam.dist - rot.z;
+          if (zCam <= 0.18) continue;
+          drawList.push({ type: 0, zCam, zRot: rot.z, x: rot.x, y: rot.y, item: d });
+        }
+
+        // 3D "I love you" phrase nodes
+        projectedPhrases = [];
+        for (let i = 0; i < phraseNodes.length; i++) {
+          const p = phraseNodes[i];
+          const rot = rotate3D(p.x * heartBaseScale, p.y * heartBaseScale, p.z * heartBaseScale, cam.yaw, cam.pitch);
+          const zCam = cam.dist - rot.z;
+          if (zCam <= 0.22) continue;
+          drawList.push({ type: 1, zCam, zRot: rot.z, x: rot.x, y: rot.y, idx: i, item: p });
+        }
+
+        // Painter's algorithm: farthest first!
+        drawList.sort((a, b) => b.zCam - a.zCam);
+
+        // Physically consistent world-space font height (never balloons into a wall when zoomed!)
+        // At 1.0x overview (inv ≈ 176): ~7.6px jewellike glowing pink phrases forming the heart.
+        // At 2.4x zoomed in (inv ≈ 560): ~24px razor-sharp legible phrases with wide dark starry gaps!
+        const BASE_WORLD_FONT = 0.044;
+
+        for (let i = 0; i < drawList.length; i++) {
+          const obj = drawList[i];
+          const inv = focal / obj.zCam;
+          const sx = cx + obj.x * inv;
+          const sy = cy - obj.y * inv;
+
+          if (obj.type === 0) {
+            if (sx < -24 || sx > width + 24 || sy < -24 || sy > height + 24) continue;
+            const d = obj.item;
+            const depthNorm = Math.max(0, Math.min(1, (obj.zRot + 1.05) / 2.1));
+            const tw = 0.55 + 0.45 * Math.sin(elapsed * d.speed + d.phase);
+            const alpha = (0.10 + 0.60 * Math.pow(depthNorm, 1.35)) * tw * (1 - focusDim * 0.42);
+            const pxSize = Math.max(0.65, d.size * (inv / 260));
+
+            ctx.globalCompositeOperation = "lighter";
+            if (d.isSparkle && depthNorm > 0.48 && tw > 0.80) {
+              drawStarburst(sx, sy, Math.min(12, pxSize * 4.4), Math.max(0.7, pxSize * 0.65), alpha * 0.9, theme.dustPalette[d.colorIdx], false);
+            } else {
+              const hs = pxSize * 3.0;
+              ctx.globalAlpha = alpha * 0.55;
+              ctx.drawImage(glowDotCanvas, sx - hs, sy - hs, hs * 2, hs * 2);
+              ctx.globalAlpha = Math.min(1, alpha);
+              ctx.fillStyle = theme.dustPalette[d.colorIdx];
+              ctx.beginPath();
+              ctx.arc(sx, sy, pxSize * 0.52, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            const p = obj.item;
+            const idx = obj.idx;
+            const sp = spriteCache.get(p.entry.id);
+            if (!sp) continue;
+
+            const depthNorm = Math.max(0, Math.min(1, (obj.zRot + 1.0) / 2.0));
+            const isSelected = idx === selectedNodeIdx;
+            const isHovered = idx === hoveredNodeIdx;
+            const twinkle = 0.88 + 0.12 * Math.sin(elapsed * p.twinkleSpeed + p.twinklePhase);
+
+            // Balanced physical font size capped smoothly for comfortable zoom reading
+            const isEnglish = sp.isEnglish;
+            const heroBoost = isEnglish ? 1.56 : (p.isHero ? 1.16 : (p.isRim ? 0.96 : 1.0));
+            const focusBoost = isSelected ? 1.38 : (isHovered ? 1.20 : 1.0);
+            const rawFontPx = BASE_WORLD_FONT * p.sizeMul * heroBoost * sp.widthBalance * focusBoost * inv;
+            const maxCap = isEnglish ? (isSelected ? 64 : 52) : (isSelected ? 48 : 34);
+            const fontPx = Math.min(maxCap, rawFontPx);
+            const drawScale = fontPx / sp.fontSize;
+            const drawW = sp.w * drawScale;
+            const drawH = sp.h * drawScale;
+
+            // Aggressive off-screen culling
+            if (sx + drawW * 0.65 < 0 || sx - drawW * 0.65 > width || sy + drawH * 0.65 < 0 || sy - drawH * 0.65 > height) {
+              continue;
+            }
+
+            // Crisp depth hierarchy: front gleams in rose-white, back recedes into rich velvet plum-pink
+            let alpha = isEnglish
+              ? ((0.38 + 0.62 * Math.pow(depthNorm, 1.15)) * twinkle)
+              : ((0.18 + 0.82 * Math.pow(depthNorm, 1.5)) * twinkle);
+            if (obj.zCam < 0.72 && !isSelected) {
+              alpha *= Math.max(0, (obj.zCam - 0.30) / 0.42);
+            }
+            // Gently spotlight the selected phrase by dimming surrounding layers!
+            if (focusDim > 0.01 && !isSelected && !isHovered) {
+              alpha *= (1 - focusDim * 0.72);
+            }
+            if (isSelected || isHovered) alpha = 1.0;
+
+            projectedPhrases.push({
+              idx,
+              sx,
+              sy,
+              hw: Math.max(16, sp.textW * drawScale * 0.56),
+              hh: Math.max(11, fontPx * 0.78),
+              zCam: obj.zCam,
+              depthNorm
+            });
+
+            // Soft luminous halo behind selected/hovered phrase — and a subtle rose backlight behind front English!
+            if (isSelected || isHovered || (isEnglish && depthNorm > 0.48)) {
+              ctx.globalCompositeOperation = "lighter";
+              const hr = Math.max(46, sp.textW * drawScale * (isSelected ? 0.74 : 0.68));
+              ctx.globalAlpha = isSelected
+                ? (0.42 + 0.12 * Math.sin(elapsed * 3.2))
+                : isHovered
+                  ? 0.32
+                  : (0.24 * alpha);
+              ctx.drawImage(glowDotCanvas, sx - hr, sy - hr * 0.62, hr * 2, hr * 1.24);
+            }
+
+            // Use source-over blending for crisp legibility & zero blinding white blowout!
+            ctx.globalCompositeOperation = "source-over";
+            ctx.globalAlpha = Math.min(1, alpha);
+
+            if ((fontPx >= 17 && depthNorm > 0.42) || isSelected || isHovered) {
+              if (isEnglish) {
+                const clampedFont = Math.min(maxCap, Math.max(10, fontPx));
+                drawExclusiveEnglish(ctx, p.entry.phrase, sx, sy, clampedFont, depthNorm <= 0.36 && !isSelected && !isHovered);
+              } else {
+                ctx.save();
+                const clampedFont = Math.min(48, Math.max(8, fontPx));
+                ctx.font = `600 ${clampedFont.toFixed(1)}px ${FONT_STACK}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.shadowColor = theme.frontGlow;
+                ctx.shadowBlur = Math.min(isSelected ? 22 : 12, clampedFont * (isSelected ? 0.52 : 0.34));
+                ctx.fillStyle = (depthNorm > 0.36 || isSelected || isHovered) ? theme.frontCore : theme.backColor;
+                ctx.fillText(p.entry.phrase, sx, sy);
+                ctx.restore();
+              }
+            } else {
+              // Dual-sprite depth shading: front vs back
+              const spriteImg = depthNorm > 0.44 ? sp.front : sp.back;
+              ctx.drawImage(spriteImg, sx - drawW * 0.5, sy - drawH * 0.5, drawW, drawH);
+            }
+
+            // Clean, spacious language subtitle revealed smoothly when zoomed in!
+            if (zoomLabelsOn && depthNorm > 0.60 && (isSelected || (fontPx >= 14.5 && focusDim < 0.5))) {
+              const subAlpha = isSelected
+                ? 0.95
+                : Math.min(0.86, (fontPx - 14.5) / 10) * alpha;
+              if (subAlpha > 0.08) {
+                ctx.save();
+                ctx.globalCompositeOperation = "source-over";
+                ctx.globalAlpha = subAlpha;
+                const subSize = isSelected ? 12.5 : Math.min(11.5, Math.max(10, fontPx * 0.42));
+                ctx.font = `500 ${subSize.toFixed(1)}px ${FONT_STACK}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "top";
+                ctx.shadowColor = "rgba(4, 1, 10, 0.95)";
+                ctx.shadowBlur = 7;
+                ctx.fillStyle = isSelected ? "#fff0f7" : "rgba(255, 205, 232, 0.88)";
+                const label = p.entry.pron ? `${p.entry.lang} · ${p.entry.pron}` : p.entry.lang;
+                ctx.fillText(label, sx, sy + fontPx * 0.68);
+                ctx.restore();
+              }
+            }
+          }
+        }
+
+        // 7. Click / Focus Pink Sparkle Bursts
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.life += dt;
+          if (b.life >= b.maxLife) {
+            bursts.splice(i, 1);
+            continue;
+          }
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vx *= Math.pow(0.18, dt);
+          b.vy *= Math.pow(0.18, dt);
+          const a = 1 - b.life / b.maxLife;
+          drawStarburst(b.x, b.y, b.size * 3.8 * a, b.size * 0.7, a * 0.9, b.color, false);
+        }
+
+        // 8. Update hover tooltip position smoothly while orbiting
+        updateHoverHit();
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+        requestAnimationFrame(frame);
+      }
+
+      /* ------------------------------------------------------------------
+         10. Pointer / Wheel / Pinch / Keyboard Interaction
+      ------------------------------------------------------------------ */
+      let isDragging = false;
+      let dragMoved = 0;
+      let lastX = 0;
+      let lastY = 0;
+      const activePointers = new Map();
+      let lastPinchDist = null;
+
+      function dismissHint() {
+        if (!hintDismissed) {
+          hintDismissed = true;
+          document.getElementById("hintLine").classList.add("hidden");
+        }
+      }
+
+      function findHitPhrase(sx, sy) {
+        // projectedPhrases is ordered back→front, so iterate reverse to hit frontmost first!
+        for (let i = projectedPhrases.length - 1; i >= 0; i--) {
+          const h = projectedPhrases[i];
+          if (h.depthNorm < 0.28) continue;
+          if (Math.abs(sx - h.sx) <= h.hw && Math.abs(sy - h.sy) <= h.hh) {
+            return h;
+          }
+        }
+        return null;
+      }
+
+      const hoverTip = document.getElementById("hoverTip");
+      const hoverTipPhrase = document.getElementById("hoverTipPhrase");
+      const hoverTipMeta = document.getElementById("hoverTipMeta");
+
+      function updateHoverHit() {
+        if (isDragging || lastPointerScreen.x < 0) {
+          hoveredNodeIdx = -1;
+          hoverTip.classList.remove("visible");
+          canvas.classList.remove("hovering-phrase");
+          return;
+        }
+        const hit = findHitPhrase(lastPointerScreen.x, lastPointerScreen.y);
+        if (hit && hit.idx !== selectedNodeIdx) {
+          hoveredNodeIdx = hit.idx;
+          const entry = phraseNodes[hit.idx].entry;
+          hoverTipPhrase.textContent = entry.phrase;
+          hoverTipPhrase.classList.toggle("english-exclusive", entry.lang === "English");
+          hoverTipMeta.textContent = entry.pron ? `${entry.lang} · ${entry.pron}` : `${entry.lang} · ${entry.region}`;
+          hoverTip.style.left = Math.max(120, Math.min(width - 120, hit.sx)) + "px";
+          hoverTip.style.top = Math.max(82, hit.sy - hit.hh) + "px";
+          hoverTip.classList.add("visible");
+          canvas.classList.add("hovering-phrase");
+        } else {
+          hoveredNodeIdx = -1;
+          hoverTip.classList.remove("visible");
+          canvas.classList.remove("hovering-phrase");
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 1) {
+          isDragging = true;
+          dragMoved = 0;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          canvas.classList.add("dragging");
+          hoverTip.classList.remove("visible");
+        } else if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          isDragging = false;
+        }
+        dismissHint();
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        lastPointerScreen.x = e.clientX;
+        lastPointerScreen.y = e.clientY;
+
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist && lastPinchDist > 8) {
+            const factor = lastPinchDist / d;
+            cam.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, cam.targetDist * factor));
+            updateZoomUI();
+            if (tourActive) { tourActive = false; updateTourBtn(); }
+          }
+          lastPinchDist = d;
+          return;
+        }
+
+        if (isDragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          dragMoved += Math.hypot(dx, dy);
+
+          if (dragMoved > 4) {
+            autoRotate = false;
+            updateRotateBtn();
+            if (tourActive) { tourActive = false; updateTourBtn(); }
+          }
+
+          const rotSens = 0.0068 * Math.min(1.2, Math.max(0.45, cam.dist / 3.8));
+          cam.targetYaw += dx * rotSens;
+          cam.targetPitch = Math.max(-1.42, Math.min(1.42, cam.targetPitch + dy * rotSens));
+          cam.velYaw = dx * rotSens * 22;
+          cam.velPitch = dy * rotSens * 22;
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = null;
+        if (isDragging && activePointers.size === 0) {
+          isDragging = false;
+          canvas.classList.remove("dragging");
+          if (dragMoved < 6) {
+            const hit = findHitPhrase(e.clientX, e.clientY);
+            if (hit) {
+              focusOnNode(hit.idx, 1.12);
+            } else {
+              spawnBurst(e.clientX, e.clientY, 10);
+            }
+          }
+        }
+      }
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+      canvas.addEventListener("pointerleave", () => {
+        lastPointerScreen.x = -999;
+        lastPointerScreen.y = -999;
+        hoveredNodeIdx = -1;
+        hoverTip.classList.remove("visible");
+      });
+
+      canvas.addEventListener("dblclick", (e) => {
+        const hit = findHitPhrase(e.clientX, e.clientY);
+        if (hit) focusOnNode(hit.idx, 0.96);
+        else resetView();
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        dismissHint();
+        if (tourActive) { tourActive = false; updateTourBtn(); }
+        const zoomFactor = Math.exp(e.deltaY * 0.00135);
+        cam.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, cam.targetDist * zoomFactor));
+        updateZoomUI();
+      }, { passive: false });
+
+      /* ------------------------------------------------------------------
+         11. UI Controls, Focus Card, Palette Popover & Searchable Drawer
+      ------------------------------------------------------------------ */
+      const rotateBtn = document.getElementById("rotateBtn");
+      const rotateIcon = document.getElementById("rotateIcon");
+      function updateRotateBtn() {
+        rotateBtn.classList.toggle("active", autoRotate);
+        rotateIcon.innerHTML = autoRotate
+          ? `<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>`
+          : `<polygon points="7,5 19,12 7,19" fill="currentColor" stroke="none"/>`;
+      }
+
+      const tourBtn = document.getElementById("tourBtn");
+      function updateTourBtn() {
+        tourBtn.classList.toggle("active", tourActive);
+      }
+
+      document.getElementById("zoomInBtn").addEventListener("click", () => {
+        cam.targetDist = Math.max(MIN_DIST, cam.targetDist * 0.76);
+        updateZoomUI();
+        dismissHint();
+      });
+      document.getElementById("zoomOutBtn").addEventListener("click", () => {
+        cam.targetDist = Math.min(MAX_DIST, cam.targetDist * 1.30);
+        updateZoomUI();
+        dismissHint();
+      });
+      document.getElementById("zoomSlider").addEventListener("input", (e) => {
+        cam.targetDist = zoomPctToDist(parseFloat(e.target.value));
+        dismissHint();
+      });
+      rotateBtn.addEventListener("click", () => {
+        autoRotate = !autoRotate;
+        if (autoRotate) { tourActive = false; updateTourBtn(); }
+        updateRotateBtn();
+      });
+      document.getElementById("beatBtn").addEventListener("click", (e) => {
+        heartbeatOn = !heartbeatOn;
+        e.currentTarget.classList.toggle("active", heartbeatOn);
+      });
+      document.getElementById("resetBtn").addEventListener("click", resetView);
+      tourBtn.addEventListener("click", () => {
+        tourActive = !tourActive;
+        tourTimer = 0.05;
+        if (tourActive) { autoRotate = false; updateRotateBtn(); }
+        updateTourBtn();
+        dismissHint();
+      });
+
+      // Theme Popover
+      const styleBtn = document.getElementById("styleBtn");
+      const palettePopover = document.getElementById("palettePopover");
+      const swatchRow = document.getElementById("swatchRow");
+      Object.entries(THEMES).forEach(([key, val]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "swatch-btn" + (key === currentThemeKey ? " active" : "");
+        btn.dataset.theme = key;
+        btn.innerHTML = `<span class="swatch-dot" style="background:${val.swatch};color:${val.swatch}"></span><span>${val.name}</span>`;
+        btn.addEventListener("click", () => applyTheme(key));
+        swatchRow.appendChild(btn);
+      });
+      styleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = palettePopover.classList.toggle("open");
+        styleBtn.classList.toggle("active", open);
+        if (open) {
+          // Anchor popover right-aligned with the dock edge so it never occludes the Focus Card!
+          const dockRect = document.querySelector(".dock").getBoundingClientRect();
+          const rightSpace = Math.max(16, window.innerWidth - dockRect.right);
+          palettePopover.style.right = rightSpace + "px";
+          if (window.innerWidth < 720) closeFocusCard();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        if (!palettePopover.contains(e.target) && e.target !== styleBtn) {
+          palettePopover.classList.remove("open");
+          styleBtn.classList.remove("active");
+        }
+      });
+
+      document.getElementById("meteorsToggle").addEventListener("click", (e) => {
+        meteorsOn = !meteorsOn;
+        e.currentTarget.classList.toggle("on", meteorsOn);
+        e.currentTarget.setAttribute("aria-pressed", String(meteorsOn));
+      });
+      document.getElementById("zoomLabelsToggle").addEventListener("click", (e) => {
+        zoomLabelsOn = !zoomLabelsOn;
+        e.currentTarget.classList.toggle("on", zoomLabelsOn);
+        e.currentTarget.setAttribute("aria-pressed", String(zoomLabelsOn));
+      });
+
+      // Focus Card
+      const focusCard = document.getElementById("focusCard");
+      const focusRegion = document.getElementById("focusRegion");
+      const focusLang = document.getElementById("focusLang");
+      const focusPhrase = document.getElementById("focusPhrase");
+      const focusPron = document.getElementById("focusPron");
+
+      function showFocusCard(entry) {
+        focusRegion.textContent = entry.region;
+        focusLang.textContent = entry.lang;
+        focusPhrase.textContent = entry.phrase;
+        focusPhrase.classList.toggle("english-exclusive", entry.lang === "English");
+        focusPron.textContent = entry.pron ? `Pronunciation: ${entry.pron}` : "";
+        focusCard.classList.add("open");
+      }
+      function closeFocusCard() {
+        focusCard.classList.remove("open");
+      }
+      document.getElementById("focusClose").addEventListener("click", () => {
+        selectedNodeIdx = -1;
+        tourActive = false;
+        updateTourBtn();
+        closeFocusCard();
+        highlightDrawerSelection(-1);
+      });
+
+      function stepLanguage(delta) {
+        const curId = selectedNodeIdx >= 0 ? phraseNodes[selectedNodeIdx].entry.id : 0;
+        const nextId = (curId + delta + LANGUAGES.length) % LANGUAGES.length;
+        focusOnLanguageId(nextId);
+      }
+      document.getElementById("prevLangBtn").addEventListener("click", () => stepLanguage(-1));
+      document.getElementById("nextLangBtn").addEventListener("click", () => stepLanguage(1));
+      document.getElementById("randLangBtn").addEventListener("click", () => {
+        focusOnLanguageId(Math.floor(rng() * LANGUAGES.length));
+      });
+
+      // Searchable Language Drawer
+      const drawer = document.getElementById("drawer");
+      const langBtn = document.getElementById("langBtn");
+      const langSearch = document.getElementById("langSearch");
+      const regionChips = document.getElementById("regionChips");
+      const langList = document.getElementById("langList");
+      const drawerCount = document.getElementById("drawerCount");
+      let activeRegion = "All";
+      let selectedLangId = -1;
+
+      function toggleDrawer(force) {
+        const open = force !== undefined ? force : !drawer.classList.contains("open");
+        drawer.classList.toggle("open", open);
+        langBtn.classList.toggle("active", open);
+        if (open) setTimeout(() => langSearch.focus(), 140);
+      }
+      langBtn.addEventListener("click", () => toggleDrawer());
+
+      REGIONS.forEach((reg) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "chip" + (reg === "All" ? " active" : "");
+        chip.textContent = reg;
+        chip.addEventListener("click", () => {
+          activeRegion = reg;
+          regionChips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === chip));
+          renderLangList();
+        });
+        regionChips.appendChild(chip);
+      });
+
+      function renderLangList() {
+        const q = langSearch.value.trim().toLowerCase();
+        const filtered = LANGUAGES.filter((item) => {
+          if (activeRegion !== "All" && item.region !== activeRegion) return false;
+          if (!q) return true;
+          return (
+            item.lang.toLowerCase().includes(q) ||
+            item.phrase.toLowerCase().includes(q) ||
+            item.pron.toLowerCase().includes(q) ||
+            item.region.toLowerCase().includes(q)
+          );
+        });
+        drawerCount.textContent = `${filtered.length} / ${LANGUAGES.length}`;
+        langList.innerHTML = "";
+        if (filtered.length === 0) {
+          langList.innerHTML = `<div class="drawer-empty">No languages match "${q}"</div>`;
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        for (const item of filtered) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "lang-item" + (item.id === selectedLangId ? " selected" : "");
+          btn.dataset.id = item.id;
+          const left = document.createElement("div");
+          left.className = "lang-item-left";
+          const ph = document.createElement("div");
+          ph.className = "lang-item-phrase";
+          ph.textContent = item.phrase;
+          const sub = document.createElement("div");
+          sub.className = "lang-item-sub";
+          sub.textContent = item.pron ? `${item.lang} · ${item.pron}` : item.lang;
+          left.appendChild(ph);
+          left.appendChild(sub);
+
+          const reg = document.createElement("span");
+          reg.className = "lang-item-region";
+          reg.textContent = "Zoom →";
+
+          btn.appendChild(left);
+          btn.appendChild(reg);
+          btn.addEventListener("click", () => {
+            focusOnLanguageId(item.id);
+            if (window.innerWidth <= 640) toggleDrawer(false);
+          });
+          frag.appendChild(btn);
+        }
+        langList.appendChild(frag);
+      }
+
+      function highlightDrawerSelection(id) {
+        selectedLangId = id;
+        langList.querySelectorAll(".lang-item").forEach((el) => {
+          el.classList.toggle("selected", Number(el.dataset.id) === id);
+        });
+      }
+
+      langSearch.addEventListener("input", renderLangList);
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === langSearch) {
+          if (e.key === "Escape") toggleDrawer(false);
+          return;
+        }
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          autoRotate = !autoRotate;
+          updateRotateBtn();
+        } else if (e.key === "r" || e.key === "R") {
+          resetView();
+        } else if (e.key === "+" || e.key === "=") {
+          cam.targetDist = Math.max(MIN_DIST, cam.targetDist * 0.78);
+          updateZoomUI();
+        } else if (e.key === "-" || e.key === "_") {
+          cam.targetDist = Math.min(MAX_DIST, cam.targetDist * 1.28);
+          updateZoomUI();
+        } else if (e.key === "ArrowRight") {
+          stepLanguage(1);
+        } else if (e.key === "ArrowLeft") {
+          stepLanguage(-1);
+        } else if (e.key === "l" || e.key === "L") {
+          toggleDrawer();
+        } else if (e.key === "t" || e.key === "T") {
+          tourBtn.click();
+        } else if (e.key === "b" || e.key === "B") {
+          document.getElementById("beatBtn").click();
+        } else if (e.key === "Escape") {
+          toggleDrawer(false);
+          palettePopover.classList.remove("open");
+          styleBtn.classList.remove("active");
+          selectedNodeIdx = -1;
+          closeFocusCard();
+          highlightDrawerSelection(-1);
+        }
+      });
+
+      /* ------------------------------------------------------------------
+         12. Initialize & Launch!
+      ------------------------------------------------------------------ */
+      buildGlowSprite();
+      resize();
+      applyTheme("ruby");
+      renderLangList();
+      updateZoomUI();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
